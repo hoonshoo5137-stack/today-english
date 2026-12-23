@@ -6,6 +6,8 @@
  */
 
 let activeRecognition = null;
+let micPermissionGranted = false;
+let listenSessionId = 0;
 
 export function getPassThreshold(mode = 'kids') {
   return mode === 'kids' ? 60 : 80;
@@ -96,6 +98,7 @@ export function isSpeechRecognitionSupported() {
 }
 
 export function stopListening() {
+  listenSessionId += 1;
   if (activeRecognition) {
     try {
       activeRecognition.abort();
@@ -106,12 +109,8 @@ export function stopListening() {
   }
 }
 
-export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
-  if (!isSpeechRecognitionSupported()) {
-    if (typeof onError === 'function') onError('unsupported');
-    return false;
-  }
-  stopListening();
+function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }) {
+  if (sessionId !== listenSessionId) return false;
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
   try {
     const rec = new Ctor();
@@ -142,4 +141,43 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
     if (typeof onError === 'function') onError('start-failed');
     return false;
   }
+}
+
+export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
+  if (!isSpeechRecognitionSupported()) {
+    if (typeof onError === 'function') onError('unsupported');
+    return false;
+  }
+
+  stopListening();
+  const sessionId = listenSessionId;
+
+  // Already granted in this session or no mediaDevices API -> start synchronously
+  if (micPermissionGranted || !navigator?.mediaDevices?.getUserMedia) {
+    return startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
+  }
+
+  // Trigger standard browser microphone permission prompt first,
+  // then immediately release the stream so SpeechRecognition can use the mic cleanly.
+  navigator.mediaDevices
+    .getUserMedia({ audio: true })
+    .then(stream => {
+      stream.getTracks().forEach(t => t.stop());
+      micPermissionGranted = true;
+      if (sessionId !== listenSessionId) return;
+      startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
+    })
+    .catch(err => {
+      if (sessionId !== listenSessionId) return;
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        if (typeof onError === 'function') onError('not-allowed');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        if (typeof onError === 'function') onError('audio-capture');
+      } else {
+        if (typeof onError === 'function') onError(name || 'mic-error');
+      }
+    });
+
+  return true;
 }
