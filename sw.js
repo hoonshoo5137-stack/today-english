@@ -1,4 +1,4 @@
-const CACHE_NAME = 'today-english-v3';
+const CACHE_NAME = 'today-english-v4';
 const CORE_ASSETS = [
   './index.html',
   './styles.css',
@@ -30,8 +30,7 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Network-first for app files so future updates always appear immediately
-// without getting stuck on stale browser cache; offline fallback uses cache.
+// Always bypass HTTP cache for app code so updates take effect immediately on mobile.
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const req = event.request;
@@ -39,7 +38,7 @@ self.addEventListener('fetch', event => {
   const isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
