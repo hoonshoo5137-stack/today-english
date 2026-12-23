@@ -22,21 +22,21 @@
   ],
   "general": [
     {
-      "title": "Final supermoon of 2026 to brighten UK skies tonight",
-      "summary": "December's Cold Moon will be the closest full Moon to Earth in 2026, appearing larger and brighter than usual as it reaches peak fullness.",
-      "sourceUrl": "https://www.bbc.co.uk/weather/articles/crly5zexykv0o?at_medium=RSS&at_campaign=rss",
-      "mode": "general"
-    },
-    {
-      "title": "Mistletoe claims world record for its super-sized genome",
-      "summary": "European mistletoe has the largest genome of any organism to be sequenced and assembled into order.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c8r4gyq79eygo?at_medium=RSS&at_campaign=rss",
-      "mode": "general"
-    },
-    {
       "title": "Severe weather threatens busy US holiday travel",
       "summary": "Powerful winter storms are hitting much of the US this week, bringing heavy rain and snow ahead of Christmas.",
       "sourceUrl": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss",
+      "mode": "general"
+    },
+    {
+      "title": "Dozens killed in second deadly mudslide in Peru in a week",
+      "summary": "The mudslides come during increased rain and flooding linked to this year's strongest-ever El Niño phenomenon.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss",
+      "mode": "general"
+    },
+    {
+      "title": "Final supermoon of 2026 to brighten UK skies tonight",
+      "summary": "December's Cold Moon will be the closest full Moon to Earth in 2026, appearing larger and brighter than usual as it reaches peak fullness.",
+      "sourceUrl": "https://www.bbc.co.uk/weather/articles/crly5zexykv0o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     }
   ],
