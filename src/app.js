@@ -18,9 +18,14 @@ import {
   stopListening,
   getPassThreshold,
 } from './lib/speech-score.js';
+import { getRoleplayTurns } from './data/roleplay-data.js';
+import { lookupWord, cleanWord } from './data/mini-dict.js';
+
+const APP_VERSION = 'v3.0';
 
 const TABS = [
   { id: 'today', icon: '📖', label: '오늘의 학습' },
+  { id: 'roleplay', icon: '🎭', label: '역할극 회화' },
   { id: 'review', icon: '🔁', label: '복습함' },
   { id: 'record', icon: '🏆', label: '내 기록' },
   { id: 'settings', icon: '⚙️', label: '모드/급수' },
@@ -54,22 +59,47 @@ const ui = {
   checkedSpeaking: {},
   speakingResults: {},
   speakingAttempts: {},
+  speakingAudioUrls: {},
   listeningIdx: null,
   fillChoice: null,
   dialogueChoice: null,
   pickedWordIndices: [],
   quizSubmitted: false,
   playing: false,
+  // Roleplay state
+  rpTurn: 0,
+  rpReplies: {}, // turnIdx -> { result, audioUrl, transcript }
+  rpListening: false,
+  rpShowHint: true,
+  // Word tap mini dictionary popover
+  wordPopup: null, // { word, ko, hasMeaning }
 };
 
 let toastTimer = null;
+let myAudioPlayer = null;
+
 function showToast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function playMyVoice(url) {
+  if (!url) return;
+  stopSpeech();
+  if (myAudioPlayer) {
+    try {
+      myAudioPlayer.pause();
+      myAudioPlayer.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
+  myAudioPlayer = new Audio(url);
+  myAudioPlayer.play().catch(() => showToast('녹음된 음성을 재생할 수 없어요.'));
 }
 
 function getActiveLesson(state) {
@@ -85,13 +115,18 @@ function resetLessonProgress() {
   ui.checkedSpeaking = {};
   ui.speakingResults = {};
   ui.speakingAttempts = {};
+  ui.speakingAudioUrls = {};
   ui.listeningIdx = null;
-  stopListening();
   ui.fillChoice = null;
   ui.dialogueChoice = null;
   ui.pickedWordIndices = [];
   ui.quizSubmitted = false;
+  ui.rpTurn = 0;
+  ui.rpReplies = {};
+  ui.rpListening = false;
+  ui.wordPopup = null;
   stopSpeech();
+  stopListening();
   ui.playing = false;
 }
 
@@ -104,15 +139,90 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
+function renderTappableSentence(sentence) {
+  const parts = String(sentence ?? '').split(/(\s+)/);
+  return parts
+    .map(part => {
+      if (/^\s+$/.test(part)) return part;
+      const cleaned = cleanWord(part);
+      if (!cleaned || cleaned.length < 2) return escapeHtml(part);
+      return `<span class="word-tap" data-word-tap="${escapeHtml(cleaned)}" role="button" tabindex="0">${escapeHtml(part)}</span>`;
+    })
+    .join('');
+}
+
+function renderWaveBars(idPrefix) {
+  const colors = ['#ff7b5c', '#ff9452', '#ffb84d', '#ffd166', '#4aa8e8', '#38b989'];
+  let html = `<div class="wave-bars" id="${idPrefix}">`;
+  for (let i = 0; i < 18; i++) {
+    const c = colors[Math.floor((i / 18) * colors.length)];
+    html += `<span class="wave-bar" style="background:${c};height:22%;animation-delay:${(i * 0.06).toFixed(2)}s;"></span>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function updateLiveWave(containerId, levels) {
+  const el = document.getElementById(containerId);
+  if (!el || !Array.isArray(levels)) return;
+  el.classList.add('live');
+  const bars = el.querySelectorAll('.wave-bar');
+  levels.forEach((lvl, i) => {
+    if (bars[i]) {
+      bars[i].style.height = `${Math.round(Math.max(16, Math.min(100, lvl * 100)))}%`;
+    }
+  });
+}
+
+function renderWordPopover() {
+  if (!ui.wordPopup) return '';
+  return `
+    <div class="word-popover" id="wordPopover" role="dialog" aria-label="단어 뜻">
+      <div>
+        <div class="word-pop-title">${escapeHtml(ui.wordPopup.word)}</div>
+        <div class="word-pop-ko">${escapeHtml(ui.wordPopup.ko)}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="chip-btn active" id="wordPopSpeakBtn">🔊 발음</button>
+        <button type="button" class="chip-btn" id="wordPopCloseBtn" aria-label="닫기">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+function wireWordTap(state) {
+  document.querySelectorAll('[data-word-tap]').forEach(el => {
+    el.onclick = e => {
+      e.stopPropagation();
+      const raw = el.dataset.wordTap;
+      const info = lookupWord(raw);
+      ui.wordPopup = info;
+      speakText(info.word, { rate: clampRate(state.profile.ttsRate, 0.9), voiceName: state.profile.voiceName || '' });
+      render();
+    };
+  });
+  const popSpeak = document.getElementById('wordPopSpeakBtn');
+  if (popSpeak && ui.wordPopup) {
+    popSpeak.onclick = () => speakText(ui.wordPopup.word, { rate: clampRate(state.profile.ttsRate, 0.9), voiceName: state.profile.voiceName || '' });
+  }
+  const popClose = document.getElementById('wordPopCloseBtn');
+  if (popClose) {
+    popClose.onclick = () => {
+      ui.wordPopup = null;
+      render();
+    };
+  }
+}
+
 function renderChrome(state) {
   const isKids = state.profile.trackMode === 'kids';
   document.body.dataset.mode = isKids ? 'kids' : 'general';
   const badgeIcon = isKids ? '🦊' : '📘';
   document.getElementById('brandBadge').textContent = badgeIcon;
   document.getElementById('mobileBadge').textContent = badgeIcon;
-  document.getElementById('brandSub').textContent = `${MODE_LABELS[state.profile.trackMode]} · ${LEVEL_LABELS[state.profile.level]} 매일 뉴스`;
+  document.getElementById('brandSub').textContent = `${MODE_LABELS[state.profile.trackMode]} · ${LEVEL_LABELS[state.profile.level]} 매일 뉴스 · ${APP_VERSION}`;
   document.getElementById('sideStreak').textContent = `🔥 ${state.profile.streak}일 연속`;
-  document.getElementById('mobileStreak').textContent = `🔥 ${state.profile.streak}일`;
+  document.getElementById('mobileStreak').textContent = `🔥 ${state.profile.streak}일 · ${APP_VERSION}`;
 
   const dueCount = getDueReviews(state.reviewQueue, getTodayStr()).length;
   const navHtml = TABS.map(t => `
@@ -130,12 +240,12 @@ function renderChrome(state) {
   if (state.user) {
     authBox.innerHTML = `
       <div class="auth-name">${escapeHtml(state.user.displayName)}</div>
-      <div class="auth-status">Google 동기화 켜짐</div>
+      <div class="auth-status">Google 동기화 켜짐 · ${APP_VERSION}</div>
       <button type="button" class="chip-btn" id="signOutBtn" style="width:100%;">로그아웃</button>
     `;
     mobileAuthBtn.textContent = '로그아웃';
   } else {
-    const statusText = state.mode === 'firebase' ? '로그인하면 휴대폰·PC 기록이 이어집니다.' : '체험 모드 (이 기기에 자동 저장 중)';
+    const statusText = state.mode === 'firebase' ? `로그인하면 휴대폰·PC 기록이 이어집니다. (${APP_VERSION})` : `체험 모드 (이 기기에 자동 저장 중 · ${APP_VERSION})`;
     authBox.innerHTML = `
       <div class="auth-name">계정 연결</div>
       <div class="auth-status">${statusText}</div>
@@ -150,6 +260,7 @@ function renderChrome(state) {
       stopSpeech();
       stopListening();
       ui.listeningIdx = null;
+      ui.rpListening = false;
       ui.playing = false;
       render();
     });
@@ -175,7 +286,7 @@ function renderChrome(state) {
   mobileAuthBtn.onclick = handleAuthClick;
 }
 
-function renderSpeedPanel(rate, fullText) {
+function renderSpeedPanel(rate) {
   const safeRate = clampRate(rate, 0.85);
   return `
     <div class="speed-panel">
@@ -277,12 +388,12 @@ function renderTodayView(state, root) {
   let bodyHtml = '';
   if (ui.step === 0) {
     bodyHtml = `
-      <div class="step-label">${stepNames[0]} · 2분</div>
+      <div class="step-label">${stepNames[0]} · 2분 · 단어를 톡 눌러 뜻을 볼 수 있어요</div>
       <div class="passage-list">
-        ${lesson.passage.map((p, i) => `
+        ${lesson.passage.map(p => `
           <div class="sentence-row">
             <div>
-              <div class="sentence-en">${escapeHtml(p.en)}</div>
+              <div class="sentence-en">${renderTappableSentence(p.en)}</div>
               ${ui.showKo ? `<div class="sentence-ko">${escapeHtml(p.ko)}</div>` : ''}
             </div>
             <button type="button" class="chip-btn small" data-speak="${escapeHtml(p.en)}">🔊</button>
@@ -292,46 +403,61 @@ function renderTodayView(state, root) {
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
         <button type="button" class="btn-secondary" id="toggleKoBtn">${ui.showKo ? '🙈 한글 번역 가리기' : '👀 한글 번역 보기'}</button>
       </div>
-      ${renderSpeedPanel(state.profile.ttsRate, fullText)}
+      ${renderSpeedPanel(state.profile.ttsRate)}
     `;
   } else if (ui.step === 1) {
     const recSupported = isSpeechRecognitionSupported();
     const threshold = getPassThreshold(state.profile.trackMode);
+    const doneCount = lesson.speakingSentences.filter((_, idx) => ui.checkedSpeaking[idx]).length;
     bodyHtml = `
-      <div class="step-label">${stepNames[1]} · 핵심 3문장 · 통과 기준 ${threshold}점 · 2분</div>
+      <div class="step-label">${stepNames[1]} · 핵심 3문장 · 통과 기준 ${threshold}점 · ${doneCount}/3 완료</div>
       ${lesson.speakingSentences.map((s, idx) => {
         const checked = Boolean(ui.checkedSpeaking[idx]);
         const result = ui.speakingResults[idx];
         const attempts = ui.speakingAttempts[idx] || 0;
+        const myUrl = ui.speakingAudioUrls[idx];
         const isListening = ui.listeningIdx === idx;
         return `
-          <div class="speaking-card ${checked ? 'checked' : ''}">
-            <div class="sentence-en">${escapeHtml(s.en)}</div>
-            <div class="sentence-ko">${escapeHtml(s.ko)}</div>
-            <div class="speaking-actions">
-              <button type="button" class="chip-btn" data-speak="${escapeHtml(s.en)}">🔊 듣기 (${state.profile.ttsRate.toFixed(1)}x)</button>
-              ${recSupported
-                ? `<button type="button" class="chip-btn rec-btn ${isListening ? 'listening' : ''}" data-rec-speak="${idx}">${isListening ? '⏹ 듣는 중… (중지)' : (result ? '🎤 한 번 더 도전' : '🎤 따라 읽고 채점')}</button>`
-                : ''}
-              <button type="button" class="chip-btn ${checked ? 'active' : ''}" data-check-speak="${idx}">${checked ? '✅ 완료' : '✓ 체크'}</button>
-              <button type="button" class="chip-btn" data-save-review="${idx}">헷갈려요(복습 추가)</button>
+          <div class="speaking-card ${checked ? 'checked' : ''} ${isListening ? 'recording' : ''}">
+            <div class="speaking-head">
+              <span class="mini-idx">0${idx + 1} · 문장</span>
+              ${result ? `<span class="score-badge ${result.passed ? 'pass' : 'retry'}">${result.passed ? '⭐ 통과' : '💪 다시 도전'} · ${result.score}점</span>` : ''}
             </div>
-            ${result ? `
+            <div class="sentence-en">${renderTappableSentence(s.en)}</div>
+            <div class="sentence-ko">${escapeHtml(s.ko)}</div>
+
+            ${isListening ? `
+              <div class="mic-wave-box">
+                <button type="button" class="mic-circle-btn listening" data-rec-speak="${idx}" aria-label="녹음 중지">⏹</button>
+                ${renderWaveBars(`wave-speak-${idx}`)}
+                <span class="wave-status">듣고 있어요… 천천히 읽어보세요!</span>
+              </div>
+            ` : `
+              <div class="speaking-actions">
+                ${recSupported
+                  ? `<button type="button" class="mic-circle-btn" data-rec-speak="${idx}" aria-label="따라 읽고 채점">🎤</button>`
+                  : ''}
+                <button type="button" class="chip-btn" data-speak="${escapeHtml(s.en)}">🔊 원어민 (${state.profile.ttsRate.toFixed(1)}x)</button>
+                ${myUrl ? `<button type="button" class="chip-btn" data-play-my="${idx}">🎧 내 목소리</button>` : ''}
+                <button type="button" class="chip-btn ${checked ? 'active' : ''}" data-check-speak="${idx}">${checked ? '✅ 완료' : '✓ 체크'}</button>
+                <button type="button" class="chip-btn" data-save-review="${idx}">복습 추가</button>
+              </div>
+            `}
+
+            ${result && !isListening ? `
               <div class="speech-result ${result.passed ? 'pass' : ''}">
-                <div class="speech-result-head">
-                  <span class="score-badge ${result.passed ? 'pass' : 'retry'}">${result.passed ? '⭐ 통과' : '💪 다시 도전'} · ${result.score}점 (${result.matchedCount}/${result.totalCount})</span>
-                  <span style="font-size:13px;font-weight:700;">${escapeHtml(result.feedbackKo)}</span>
-                </div>
                 <div class="word-eval-row">
-                  ${result.words.map(w => `<span class="eval-word ${w.matched ? 'ok' : 'miss'}">${escapeHtml(w.word)}</span>`).join('')}
+                  ${result.words.map(w => `<span class="eval-word ${w.matched ? 'ok' : 'miss'}">${escapeHtml(w.word)}${w.matched ? ' ✓' : ''}</span>`).join('')}
                 </div>
-                <div class="speech-transcript">인식된 문장: ${escapeHtml(result.transcript || '(들리지 않았어요)')}${attempts >= 2 && !result.passed ? ' · 2번 연습 완료! 다음으로 넘어가도 괜찮아요.' : ''}</div>
+                <div class="speech-transcript">인식된 문장: ${escapeHtml(result.transcript || '(들리지 않았어요)')} · ${escapeHtml(result.feedbackKo)}${attempts >= 2 && !result.passed ? ' (2번 연습 완료!)' : ''}</div>
               </div>
             ` : ''}
           </div>
         `;
       }).join('')}
-      ${!recSupported ? `<div class="speech-hint">※ 마이크 자동 채점은 PC·갤럭시 크롬(Chrome)에서 가장 잘 작동해요. 지금 브라우저에서도 <b>✓ 체크</b> 버튼으로 계속 학습할 수 있어요.</div>` : `<div class="speech-hint">※ ${state.profile.trackMode === 'kids' ? '키즈 모드는 60점 이상이면 통과해요! 주황색 단어만 한 번 더 읽어보세요.' : '일반 모드는 80점 이상이면 통과해요. 내가 말한 문장과 원문을 비교해 보세요.'}</div>`}
+      ${!recSupported
+        ? `<div class="speech-hint">※ 마이크 자동 채점·파형은 PC·갤럭시 크롬(Chrome)에서 가장 잘 작동해요. 지금 브라우저에서도 <b>✓ 체크</b> 버튼으로 학습할 수 있어요.</div>`
+        : `<div class="speech-hint">※ 주황색 마이크 버튼을 누르고 읽어보세요! 단어를 톡 누르면 뜻·발음이 나와요.</div>`}
     `;
   } else if (ui.step === 2) {
     bodyHtml = `
@@ -344,7 +470,7 @@ function renderTodayView(state, root) {
         ${lesson.grammar.examples.map(ex => `
           <div class="sentence-row">
             <div>
-              <div class="sentence-en">${escapeHtml(ex.en)}</div>
+              <div class="sentence-en">${renderTappableSentence(ex.en)}</div>
               <div class="sentence-ko">${escapeHtml(ex.ko)}</div>
             </div>
             <button type="button" class="chip-btn small" data-speak="${escapeHtml(ex.en)}">🔊</button>
@@ -423,17 +549,17 @@ function renderTodayView(state, root) {
         <p style="margin:0 0 16px;font-weight:700;color:var(--muted);">
           퀴즈 점수: <strong>${score} / 3</strong> · 연속 학습: <strong>${state.profile.streak}일</strong>
         </p>
-        <p style="margin:0 0 18px;font-size:14px;color:var(--muted);">
-          틀리거나 "헷갈려요"를 누른 문장은 내일 <strong>복습함</strong>에 자동으로 다시 나와요.
-        </p>
-        <button type="button" class="btn-primary" id="replayLessonBtn">처음부터 다시 보기</button>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-primary coral" id="goRoleplayBtn">🎭 역할극 회화 해보기 →</button>
+          <button type="button" class="btn-secondary" id="replayLessonBtn">처음부터 다시 보기</button>
+        </div>
       </div>
     `;
   }
 
   root.innerHTML = `
     <div class="top-bar">
-      <div class="track-pill">${state.profile.trackMode === 'kids' ? '🦊' : '📘'} ${MODE_LABELS[state.profile.trackMode]} ${LEVEL_LABELS[state.profile.level]} · ${lesson.date}</div>
+      <div class="track-pill">${state.profile.trackMode === 'kids' ? '🦊' : '📘'} ${MODE_LABELS[state.profile.trackMode]} ${LEVEL_LABELS[state.profile.level]} · ${lesson.date} · ${APP_VERSION}</div>
       <div class="step-dots" aria-label="학습 단계">
         ${stepNames.map((n, i) => `
           <button type="button" class="step-dot ${i < ui.step ? 'done' : ''} ${i === ui.step ? 'active' : ''}" data-step="${i}" title="${n}"></button>
@@ -457,10 +583,11 @@ function renderTodayView(state, root) {
         <button type="button" class="btn-secondary" id="prevStepBtn" ${ui.step === 0 ? 'disabled style="opacity:0.45;"' : ''}>← 이전</button>
         ${ui.step < 4
           ? `<button type="button" class="btn-primary" id="nextStepBtn">${ui.step === 3 && !ui.quizSubmitted ? '건너뛰고 완료' : '다음 단계 →'}</button>`
-          : `<button type="button" class="btn-primary coral" id="goReviewBtn">복습함 보기 →</button>`}
+          : `<button type="button" class="btn-primary" id="goReviewBtn">복습함 보기 →</button>`}
       </div>
     </section>
 
+    ${renderWordPopover()}
     ${state.profile.trackMode === 'kids' ? renderStickerBoard(state.profile.stickers) : ''}
 
     <div class="lesson-list">
@@ -483,8 +610,14 @@ function renderTodayView(state, root) {
     if (tBtn) tBtn.onclick = () => { ui.showKo = !ui.showKo; render(); };
   }
 
+  wireWordTap(state);
+
   document.querySelectorAll('[data-speak]').forEach(btn => {
     btn.onclick = () => speakText(btn.dataset.speak, { rate: state.profile.ttsRate, voiceName: state.profile.voiceName || '' });
+  });
+
+  document.querySelectorAll('[data-play-my]').forEach(btn => {
+    btn.onclick = () => playMyVoice(ui.speakingAudioUrls[Number(btn.dataset.playMy)]);
   });
 
   document.querySelectorAll('[data-rec-speak]').forEach(btn => {
@@ -504,6 +637,11 @@ function renderTodayView(state, root) {
       render();
       listenOnce({
         lang: 'en-US',
+        onLevels: bars => updateLiveWave(`wave-speak-${idx}`, bars),
+        onRecordingReady: url => {
+          ui.speakingAudioUrls[idx] = url;
+          render();
+        },
         onResult: transcript => {
           const attempts = (ui.speakingAttempts[idx] || 0) + 1;
           ui.speakingAttempts[idx] = attempts;
@@ -638,6 +776,8 @@ function renderTodayView(state, root) {
   if (replayBtn) replayBtn.onclick = () => { resetLessonProgress(); render(); };
   const goReviewBtn = document.getElementById('goReviewBtn');
   if (goReviewBtn) goReviewBtn.onclick = () => { ui.tab = 'review'; render(); };
+  const goRoleplayBtn = document.getElementById('goRoleplayBtn');
+  if (goRoleplayBtn) goRoleplayBtn.onclick = () => { ui.tab = 'roleplay'; render(); };
 
   document.querySelectorAll('[data-lesson]').forEach(btn => {
     btn.onclick = () => {
@@ -646,6 +786,183 @@ function renderTodayView(state, root) {
       render();
     };
   });
+}
+
+function renderRoleplayView(state, root) {
+  const lesson = getActiveLesson(state);
+  const turns = getRoleplayTurns(lesson);
+  const recSupported = isSpeechRecognitionSupported();
+  const visibleTurns = turns.slice(0, Math.min(turns.length, ui.rpTurn + 1));
+  const currentTurn = turns[Math.min(turns.length - 1, ui.rpTurn)];
+  const currentDone = Boolean(ui.rpReplies[ui.rpTurn]);
+  const allDone = Object.keys(ui.rpReplies).length >= turns.length;
+
+  root.innerHTML = `
+    <div class="top-bar">
+      <div class="track-pill">🎭 오늘의 역할극 회화 · ${Math.min(ui.rpTurn + 1, turns.length)} / ${turns.length}턴</div>
+      <button type="button" class="chip-btn" id="rpResetBtn">↻ 처음부터</button>
+    </div>
+
+    <section class="lesson-card roleplay-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <span class="category-chip">${escapeHtml(lesson?.category || '회화')} · ${escapeHtml(lesson?.titleEn || '')}</span>
+          <div class="sentence-ko" style="margin-top:4px;">여우 친구의 질문을 듣고, 힌트를 참고해 영어로 답해 보세요!</div>
+        </div>
+        <button type="button" class="chip-btn" id="rpToggleHintBtn">${ui.rpShowHint ? '🙈 힌트 숨기기' : '💡 힌트 보기'}</button>
+      </div>
+
+      <div class="chat-stream">
+        ${visibleTurns.map((t, idx) => {
+          const reply = ui.rpReplies[idx];
+          return `
+            <div class="chat-row fox">
+              <div class="chat-avatar">🦊</div>
+              <div class="chat-bubble fox">
+                <div class="sentence-en" style="font-size:16px;">${renderTappableSentence(t.foxEn)}</div>
+                <div class="sentence-ko">${escapeHtml(t.foxKo)}</div>
+                <button type="button" class="chip-btn small" style="margin-top:6px;" data-speak="${escapeHtml(t.foxEn)}">🔊 듣기</button>
+              </div>
+            </div>
+            ${reply ? `
+              <div class="chat-row user">
+                <div class="chat-bubble user">
+                  <div class="sentence-en" style="font-size:16px;">${escapeHtml(reply.transcript || t.hintEn)}</div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+                    <span class="score-badge ${reply.result.passed ? 'pass' : 'retry'}">${reply.result.passed ? '⭐ 통과' : '💪 연습'} · ${reply.result.score}점</span>
+                    ${reply.audioUrl ? `<button type="button" class="chip-btn small" data-rp-play="${idx}">🎧 내 목소리</button>` : ''}
+                  </div>
+                </div>
+                <div class="chat-avatar user">${state.profile.trackMode === 'kids' ? '🧒' : '🙋'}</div>
+              </div>
+            ` : ''}
+          `;
+        }).join('')}
+      </div>
+
+      ${allDone ? `
+        <div class="empty-state" style="border-style:solid;border-color:var(--mint);background:var(--mint-soft);margin-top:16px;">
+          <div style="font-size:38px;margin-bottom:6px;">🎉</div>
+          <h3 style="margin:0 0 6px;">3턴 역할극 회화 완주!</h3>
+          <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">오늘의 핵심 문장을 실제 대화로 멋지게 말했어요.</p>
+          <button type="button" class="btn-primary" id="rpAgainBtn">다시 대화하기</button>
+        </div>
+      ` : `
+        <div class="reply-dock">
+          ${ui.rpShowHint && currentTurn ? `
+            <div class="hint-pill">
+              💡 힌트: <strong>${escapeHtml(currentTurn.hintEn)}</strong>
+              <span style="color:var(--muted);font-weight:600;">(${escapeHtml(currentTurn.hintKo)})</span>
+              <button type="button" class="chip-btn small" style="margin-left:6px;" data-speak="${escapeHtml(currentTurn.hintEn)}">🔊</button>
+            </div>
+          ` : ''}
+          <div class="mic-wave-box" style="margin-top:0;">
+            ${recSupported
+              ? `<button type="button" class="mic-circle-btn ${ui.rpListening ? 'listening' : ''}" id="rpMicBtn" aria-label="영어로 대답하기">${ui.rpListening ? '⏹' : '🎤'}</button>`
+              : ''}
+            ${ui.rpListening
+              ? `${renderWaveBars('wave-roleplay')}<span class="wave-status">말씀해 보세요… (Speak now!)</span>`
+              : `<span class="wave-status" style="color:var(--muted);">${recSupported ? '마이크를 누르고 영어로 대답해 보세요!' : '크롬에서 마이크 대화가 작동해요. 아래 버튼으로 연습할 수 있어요.'}</span>`}
+            ${currentDone && ui.rpTurn < turns.length - 1
+              ? `<button type="button" class="btn-primary" id="rpNextBtn">다음 대화 →</button>`
+              : `<button type="button" class="chip-btn" id="rpSkipBtn">${ui.rpTurn < turns.length - 1 ? '힌트로 넘어가기 →' : '완주 표시'}</button>`}
+          </div>
+        </div>
+      `}
+    </section>
+
+    ${renderWordPopover()}
+  `;
+
+  wireWordTap(state);
+
+  document.querySelectorAll('[data-speak]').forEach(btn => {
+    btn.onclick = () => speakText(btn.dataset.speak, { rate: state.profile.ttsRate, voiceName: state.profile.voiceName || '' });
+  });
+  document.querySelectorAll('[data-rp-play]').forEach(btn => {
+    btn.onclick = () => playMyVoice(ui.rpReplies[Number(btn.dataset.rpPlay)]?.audioUrl);
+  });
+
+  const resetRp = () => {
+    stopListening();
+    ui.rpTurn = 0;
+    ui.rpReplies = {};
+    ui.rpListening = false;
+    render();
+  };
+  const resetBtn = document.getElementById('rpResetBtn');
+  if (resetBtn) resetBtn.onclick = resetRp;
+  const againBtn = document.getElementById('rpAgainBtn');
+  if (againBtn) againBtn.onclick = resetRp;
+
+  const hintBtn = document.getElementById('rpToggleHintBtn');
+  if (hintBtn) hintBtn.onclick = () => { ui.rpShowHint = !ui.rpShowHint; render(); };
+
+  const nextBtn = document.getElementById('rpNextBtn');
+  if (nextBtn) nextBtn.onclick = () => {
+    ui.rpTurn = Math.min(turns.length - 1, ui.rpTurn + 1);
+    render();
+    speakText(turns[ui.rpTurn].foxEn, { rate: state.profile.ttsRate, voiceName: state.profile.voiceName || '' });
+  };
+
+  const skipBtn = document.getElementById('rpSkipBtn');
+  if (skipBtn) skipBtn.onclick = () => {
+    ui.rpReplies[ui.rpTurn] = {
+      transcript: currentTurn.hintEn,
+      result: scoreSpeech(currentTurn.hintEn, currentTurn.hintEn, state.profile.trackMode),
+      audioUrl: null,
+    };
+    if (ui.rpTurn < turns.length - 1) ui.rpTurn += 1;
+    render();
+  };
+
+  const micBtn = document.getElementById('rpMicBtn');
+  if (micBtn) {
+    micBtn.onclick = () => {
+      if (ui.rpListening) {
+        stopListening();
+        ui.rpListening = false;
+        render();
+        return;
+      }
+      stopSpeech();
+      ui.rpListening = true;
+      const targetIdx = ui.rpTurn;
+      const targetHint = currentTurn?.hintEn || '';
+      render();
+      listenOnce({
+        lang: 'en-US',
+        onLevels: bars => updateLiveWave('wave-roleplay', bars),
+        onRecordingReady: url => {
+          if (ui.rpReplies[targetIdx]) {
+            ui.rpReplies[targetIdx].audioUrl = url;
+            render();
+          } else {
+            ui.rpReplies[targetIdx] = { transcript: '', result: scoreSpeech(targetHint, '', state.profile.trackMode), audioUrl: url };
+          }
+        },
+        onResult: transcript => {
+          const res = scoreSpeech(targetHint, transcript, state.profile.trackMode);
+          const prevAudio = ui.rpReplies[targetIdx]?.audioUrl || null;
+          ui.rpReplies[targetIdx] = { transcript, result: res, audioUrl: prevAudio };
+          ui.rpListening = false;
+          showToast(res.passed ? `좋아요! ${res.score}점` : `${res.score}점 · 한 번 더 말해볼까요?`);
+          render();
+        },
+        onError: err => {
+          ui.rpListening = false;
+          showToast(err === 'not-allowed' ? '마이크 권한을 허용해 주세요.' : '다시 한 번 말씀해 주세요.');
+          render();
+        },
+        onEnd: () => {
+          if (ui.rpListening) {
+            ui.rpListening = false;
+            render();
+          }
+        },
+      });
+    };
+  }
 }
 
 function renderReviewView(state, root) {
@@ -663,12 +980,12 @@ function renderReviewView(state, root) {
       ? `<div class="empty-state">
           <div style="font-size:40px;margin-bottom:8px;">✨</div>
           <h3 style="margin:0 0 6px;">오늘 복습할 항목이 없어요!</h3>
-          <p style="margin:0;color:var(--muted);font-size:14px;">퀴즈에서 틀리거나 "헷갈려요"를 누르면 1일·3일·7일 뒤에 자동으로 여기 올라옵니다.</p>
+          <p style="margin:0;color:var(--muted);font-size:14px;">퀴즈에서 틀리거나 "복습 추가"를 누르면 1일·3일·7일 뒤에 자동으로 여기 올라옵니다.</p>
         </div>`
       : due.map(item => `
         <div class="lesson-card" style="padding:20px;">
           <span class="category-chip">${item.stage}일차 복습 · ${escapeHtml(item.kind)}</span>
-          <div class="sentence-en" style="margin-bottom:6px;">${escapeHtml(item.en)}</div>
+          <div class="sentence-en" style="margin-bottom:6px;">${renderTappableSentence(item.en)}</div>
           <div class="sentence-ko" style="margin-bottom:14px;">${escapeHtml(item.ko)}</div>
           <div class="speaking-actions">
             <button type="button" class="chip-btn" data-speak="${escapeHtml(item.en)}">🔊 듣기</button>
@@ -692,8 +1009,11 @@ function renderReviewView(state, root) {
         `).join('')}
       </div>
     ` : ''}
+
+    ${renderWordPopover()}
   `;
 
+  wireWordTap(state);
   document.querySelectorAll('[data-speak]').forEach(btn => {
     btn.onclick = () => speakText(btn.dataset.speak, { rate: state.profile.ttsRate, voiceName: state.profile.voiceName || '' });
   });
@@ -718,6 +1038,7 @@ function renderRecordView(state, root) {
   root.innerHTML = `
     <div class="top-bar">
       <h1 style="margin:0;font-size:24px;">🏆 내 학습 기록</h1>
+      <span class="track-pill">${APP_VERSION}</span>
     </div>
 
     <div class="stats-grid">
@@ -743,6 +1064,7 @@ function renderSettingsView(state, root) {
   root.innerHTML = `
     <div class="top-bar">
       <h1 style="margin:0;font-size:24px;">⚙️ 모드 · 급수 · 배속 설정</h1>
+      <span class="track-pill">버전 ${APP_VERSION}</span>
     </div>
 
     <div class="lesson-card">
@@ -751,12 +1073,12 @@ function renderSettingsView(state, root) {
         <button type="button" class="mode-card ${state.profile.trackMode === 'kids' ? 'active' : ''}" data-mode-pick="kids">
           <div style="font-size:32px;margin-bottom:6px;">🦊</div>
           <div style="font-weight:900;font-size:18px;">키즈 모드 (10세 전후)</div>
-          <div class="sentence-ko">동물·우주·과학 안전 뉴스, 큰 글씨, 스티커 보상</div>
+          <div class="sentence-ko">동물·우주·과학 안전 뉴스, 60점 통과, 스티커 보상</div>
         </button>
         <button type="button" class="mode-card ${state.profile.trackMode === 'general' ? 'active' : ''}" data-mode-pick="general">
           <div style="font-size:32px;margin-bottom:6px;">📘</div>
           <div style="font-weight:900;font-size:18px;">일반 모드 (청소년·성인)</div>
-          <div class="sentence-ko">경제·IT·건강·세계 시사, 뉘앙스·핵심 문법 집중</div>
+          <div class="sentence-ko">경제·IT·건강·세계 시사, 80점 통과, 뉘앙스·문법 집중</div>
         </button>
       </div>
 
@@ -770,7 +1092,7 @@ function renderSettingsView(state, root) {
       </div>
 
       <h3 style="margin:22px 0 12px;">기본 재생 속도 (자동 저장)</h3>
-      ${renderSpeedPanel(state.profile.ttsRate, 'Practice listening at your own comfortable speed.')}
+      ${renderSpeedPanel(state.profile.ttsRate)}
 
       <h3 style="margin:22px 0 10px;">원어민 음성 선택 (MP3 없을 때 대체 음성)</h3>
       <select id="voiceSelect" class="opt-btn" style="cursor:pointer;">
@@ -815,6 +1137,7 @@ function render() {
   const root = document.getElementById('viewRoot');
   if (!root) return;
   if (ui.tab === 'today') renderTodayView(state, root);
+  else if (ui.tab === 'roleplay') renderRoleplayView(state, root);
   else if (ui.tab === 'review') renderReviewView(state, root);
   else if (ui.tab === 'record') renderRecordView(state, root);
   else renderSettingsView(state, root);
