@@ -6,8 +6,6 @@
  */
 
 let activeRecognition = null;
-let micPermissionGranted = false;
-let listenSessionId = 0;
 
 export function getPassThreshold(mode = 'kids') {
   return mode === 'kids' ? 60 : 80;
@@ -96,19 +94,27 @@ export function isSpeechRecognitionSupported() {
 }
 
 export function stopListening() {
-  listenSessionId += 1;
   if (activeRecognition) {
+    const prev = activeRecognition;
+    activeRecognition = null;
+    prev.onstart = null;
+    prev.onresult = null;
+    prev.onerror = null;
+    prev.onend = null;
     try {
-      activeRecognition.abort();
+      prev.abort();
     } catch {
       // ignore
     }
-    activeRecognition = null;
   }
 }
 
-function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }) {
-  if (sessionId !== listenSessionId) return false;
+export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
+  if (!isSpeechRecognitionSupported()) {
+    if (typeof onError === 'function') onError('unsupported');
+    return false;
+  }
+  stopListening();
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
   try {
     const rec = new Ctor();
@@ -119,64 +125,30 @@ function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }
     activeRecognition = rec;
 
     rec.onstart = () => {
-      if (typeof onStart === 'function') onStart();
+      if (activeRecognition === rec && typeof onStart === 'function') onStart();
     };
     rec.onresult = event => {
+      if (activeRecognition !== rec) return;
       const transcript = event?.results?.[0]?.[0]?.transcript || '';
       if (typeof onResult === 'function') onResult(transcript);
     };
     rec.onerror = event => {
-      alert('SR 오류: ' + (event?.error || 'none'));
-      if (typeof onError === 'function') onError(event?.error || 'error');
+      if (activeRecognition !== rec) return;
+      const code = event?.error || 'error';
+      if (code === 'aborted') return;
+      if (typeof onError === 'function') onError(code);
     };
     rec.onend = () => {
-      if (activeRecognition === rec) activeRecognition = null;
-      if (typeof onEnd === 'function') onEnd();
+      if (activeRecognition === rec) {
+        activeRecognition = null;
+        if (typeof onEnd === 'function') onEnd();
+      }
     };
     rec.start();
     return true;
-  } catch (err) {
-    alert('START 오류: ' + (err?.name || 'none') + ' / ' + (err?.message || ''));
+  } catch {
     activeRecognition = null;
     if (typeof onError === 'function') onError('start-failed');
     return false;
   }
-}
-
-export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
-  if (!isSpeechRecognitionSupported()) {
-    alert('SR 미지원');
-    if (typeof onError === 'function') onError('unsupported');
-    return false;
-  }
-
-  stopListening();
-  const sessionId = listenSessionId;
-
-  if (micPermissionGranted || !navigator?.mediaDevices?.getUserMedia) {
-    return startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
-  }
-
-  navigator.mediaDevices
-    .getUserMedia({ audio: true })
-    .then(stream => {
-      stream.getTracks().forEach(t => t.stop());
-      micPermissionGranted = true;
-      if (sessionId !== listenSessionId) return;
-      startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
-    })
-    .catch(err => {
-      alert('MIC 오류: ' + (err?.name || 'none') + ' / ' + (err?.message || ''));
-      if (sessionId !== listenSessionId) return;
-      const name = err?.name || '';
-      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        if (typeof onError === 'function') onError('not-allowed');
-      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        if (typeof onError === 'function') onError('audio-capture');
-      } else {
-        if (typeof onError === 'function') onError(name || 'mic-error');
-      }
-    });
-
-  return true;
 }
