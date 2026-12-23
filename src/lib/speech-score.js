@@ -1,13 +1,17 @@
 /**
  * Zero-cost browser speech recognition & hybrid word-match scoring,
- * with an automatic MediaRecorder fallback bar for mobile browsers where
- * SpeechRecognition is blocked (e.g., Samsung voice input default, iOS quirks).
+ * with:
+ * - interimResults capture + 1.6s silence auto-finish (fixes Android Chrome hang)
+ * - 9s hard timeout guard (never hangs indefinitely)
+ * - automatic MediaRecorder fallback bar when SpeechRecognition is blocked
  *
  * - kids mode:    pass threshold 60% (gentle feedback, orange for missed words)
  * - general mode: pass threshold 80% (stricter score + recognized transcript comparison)
  */
 
 let activeRecognition = null;
+let silenceTimer = null;
+let maxTimer = null;
 let activeRecorder = null;
 let activeStream = null;
 let activeAudioUrl = null;
@@ -108,6 +112,17 @@ function hasNativeSpeechRecognition() {
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
+function clearTimers() {
+  if (silenceTimer) {
+    clearTimeout(silenceTimer);
+    silenceTimer = null;
+  }
+  if (maxTimer) {
+    clearTimeout(maxTimer);
+    maxTimer = null;
+  }
+}
+
 function cleanupRecorderStream() {
   if (activeStream) {
     try {
@@ -198,10 +213,6 @@ function ensureFallbackStyles() {
     .te-rec-btn.stop {
       background: #e06d3b;
     }
-    .te-rec-btn.play {
-      background: #ffffff;
-      color: #132a28;
-    }
     .te-rec-audio {
       width: 100%;
       height: 36px;
@@ -223,7 +234,7 @@ function openRecorderFallback({ onError, onEnd }) {
   bar.className = 'te-rec-bar';
   bar.innerHTML = `
     <div class="te-rec-top">
-      <span id="teRecStatus">🎙️ 내 목소리 녹음으로 연습해요 (이 기기 자동채점 제한)</span>
+      <span id="teRecStatus">🎙️ 내 목소리 녹음으로 연습해요</span>
       <button type="button" class="te-rec-close" id="teRecClose">닫기</button>
     </div>
     <div class="te-rec-actions">
@@ -297,6 +308,7 @@ function openRecorderFallback({ onError, onEnd }) {
 }
 
 export function stopListening() {
+  clearTimers();
   if (activeRecognition) {
     const prev = activeRecognition;
     activeRecognition = null;
@@ -321,23 +333,82 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
   try {
     const rec = new Ctor();
     rec.lang = lang;
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
     rec.continuous = false;
     activeRecognition = rec;
 
+    let finished = false;
+    let latestTranscript = '';
+
+    const finishWithResult = text => {
+      if (finished) return;
+      finished = true;
+      clearTimers();
+      if (activeRecognition === rec) {
+        activeRecognition = null;
+        rec.onstart = null;
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+      }
+      if (typeof onResult === 'function') onResult(text.trim());
+    };
+
+    const scheduleSilenceFinish = () => {
+      if (silenceTimer) clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        if (!finished && latestTranscript.trim()) {
+          finishWithResult(latestTranscript);
+        }
+      }, 1600);
+    };
+
+    maxTimer = setTimeout(() => {
+      if (finished) return;
+      if (latestTranscript.trim()) {
+        finishWithResult(latestTranscript);
+      } else {
+        finished = true;
+        stopListening();
+        if (typeof onError === 'function') onError('no-speech');
+        if (typeof onEnd === 'function') onEnd();
+      }
+    }, 9000);
+
     rec.onstart = () => {
-      if (activeRecognition === rec && typeof onStart === 'function') onStart();
+      if (!finished && activeRecognition === rec && typeof onStart === 'function') onStart();
     };
     rec.onresult = event => {
-      if (activeRecognition !== rec) return;
-      const transcript = event?.results?.[0]?.[0]?.transcript || '';
-      if (typeof onResult === 'function') onResult(transcript);
+      if (finished || activeRecognition !== rec) return;
+      let combined = '';
+      let hasFinal = false;
+      const results = event?.results || [];
+      for (let i = 0; i < results.length; i += 1) {
+        const piece = results[i]?.[0]?.transcript || '';
+        combined += (combined ? ' ' : '') + piece;
+        if (results[i]?.isFinal) hasFinal = true;
+      }
+      if (combined.trim()) {
+        latestTranscript = combined.trim();
+        if (hasFinal) {
+          finishWithResult(latestTranscript);
+        } else {
+          scheduleSilenceFinish();
+        }
+      }
     };
     rec.onerror = event => {
-      if (activeRecognition !== rec) return;
+      if (finished || activeRecognition !== rec) return;
       const code = event?.error || 'error';
       if (code === 'aborted') {
+        finished = true;
+        clearTimers();
         activeRecognition = null;
         if (typeof onEnd === 'function') onEnd();
         return;
@@ -348,21 +419,32 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
         code === 'audio-capture' ||
         code === 'network'
       ) {
+        finished = true;
+        clearTimers();
         activeRecognition = null;
         openRecorderFallback({ onError, onEnd });
         return;
       }
+      finished = true;
+      clearTimers();
+      activeRecognition = null;
       if (typeof onError === 'function') onError(code);
     };
     rec.onend = () => {
-      if (activeRecognition === rec) {
-        activeRecognition = null;
+      if (finished) return;
+      if (latestTranscript.trim()) {
+        finishWithResult(latestTranscript);
+      } else {
+        finished = true;
+        clearTimers();
+        if (activeRecognition === rec) activeRecognition = null;
         if (typeof onEnd === 'function') onEnd();
       }
     };
     rec.start();
     return true;
   } catch {
+    clearTimers();
     activeRecognition = null;
     return openRecorderFallback({ onError, onEnd });
   }
