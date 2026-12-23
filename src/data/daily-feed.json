@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-23",
+  "kids": [
+    {
+      "title": "Scientists Discover Glow-in-the-Dark Frog in Rainforest",
+      "summary": "A tiny tree frog shines softly under special light, helping researchers study forest life.",
+      "sourceUrl": "https://example.com/frog-discovery",
+      "mode": "kids"
+    },
+    {
+      "title": "Solar Roofs Help Schools Cut Daytime Power Costs",
+      "summary": "Community schools report steadier electricity bills after adding rooftop solar panels.",
+      "sourceUrl": "https://example.com/solar-schools",
+      "mode": "kids"
+    }
+  ],
+  "general": [
+    {
+      "title": "Scientists Discover Glow-in-the-Dark Frog in Rainforest",
+      "summary": "A tiny tree frog shines softly under special light, helping researchers study forest life.",
+      "sourceUrl": "https://example.com/frog-discovery",
+      "mode": "general"
+    },
+    {
+      "title": "Breaking: Violence and murder suspect arrested downtown",
+      "summary": "Police responded to an overnight crime scene.",
+      "sourceUrl": "https://example.com/unsafe",
+      "mode": "general"
+    },
+    {
+      "title": "Solar Roofs Help Schools Cut Daytime Power Costs",
+      "summary": "Community schools report steadier electricity bills after adding rooftop solar panels.",
+      "sourceUrl": "https://example.com/solar-schools",
+      "mode": "general"
+    }
+  ],
+  "usedFallback": false
+}

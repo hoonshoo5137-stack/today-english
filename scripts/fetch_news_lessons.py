@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Daily free RSS news fetcher with kids safety filter and fallback preservation.
+
+Uses pure Python stdlib (no paid dependencies).
+Usage:
+  python3 scripts/fetch_news_lessons.py --demo
+  python3 scripts/fetch_news_lessons.py --out src/data/daily-feed.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+USER_AGENT = (
+    "Mozilla/5.0 (compatible; Google-Agent; "
+    "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+)
+
+FEEDS = {
+    "kids": [
+        "https://www.dogonews.com/feed",
+        "https://sciencejournalforkids.org/feed/",
+    ],
+    "general": [
+        "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+        "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    ],
+}
+
+BLOCKED_EN_PATTERNS = [
+    re.compile(r"\bmurder\w*\b", re.I),
+    re.compile(r"\bkill(?:ed|ing|er|s)?\b", re.I),
+    re.compile(r"\bhomicid\w*\b", re.I),
+    re.compile(r"\bsuicid\w*\b", re.I),
+    re.compile(r"\bterror\w*\b", re.I),
+    re.compile(r"\bshoot(?:ing|er|s)?\b", re.I),
+    re.compile(r"\bgun(?:s|fire|man)?\b", re.I),
+    re.compile(r"\bviolen(?:t|ce)\b", re.I),
+    re.compile(r"\bwar(?:fare|s)?\b", re.I),
+    re.compile(r"\bmissile\w*\b", re.I),
+    re.compile(r"\bbomb(?:ing|s)?\b", re.I),
+    re.compile(r"\babus(?:e|ed|ing)\b", re.I),
+    re.compile(r"\bgambl\w*\b", re.I),
+    re.compile(r"\bcrime\w*\b", re.I),
+    re.compile(r"\barrest\w*\b", re.I),
+    re.compile(r"\belection\w*\b", re.I),
+]
+
+DEMO_RSS_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Demo Feed</title>
+  <item>
+    <title>Scientists Discover Glow-in-the-Dark Frog in Rainforest</title>
+    <description>A tiny tree frog shines softly under special light, helping researchers study forest life.</description>
+    <link>https://example.com/frog-discovery</link>
+  </item>
+  <item>
+    <title>Breaking: Violence and murder suspect arrested downtown</title>
+    <description>Police responded to an overnight crime scene.</description>
+    <link>https://example.com/unsafe</link>
+  </item>
+  <item>
+    <title>Solar Roofs Help Schools Cut Daytime Power Costs</title>
+    <description>Community schools report steadier electricity bills after adding rooftop solar panels.</description>
+    <link>https://example.com/solar-schools</link>
+  </item>
+</channel></rss>
+"""
+
+
+def is_safe_for_kids(text: str) -> bool:
+    if not text or not text.strip():
+        return False
+    return not any(p.search(text) for p in BLOCKED_EN_PATTERNS)
+
+
+def strip_html(text: str) -> str:
+    return re.sub(r"<[^>]+>", "", text or "").strip()
+
+
+def parse_rss_items(xml_text: str, mode: str = "general", limit: int = 3) -> list[dict]:
+    root = ET.fromstring(xml_text)
+    items: list[dict] = []
+    for node in root.findall(".//item"):
+        title = strip_html(node.findtext("title") or "")
+        desc = strip_html(node.findtext("description") or "")
+        link = (node.findtext("link") or "").strip()
+        if not title:
+            continue
+        if mode == "kids" and not is_safe_for_kids(f"{title} {desc}"):
+            continue
+        items.append({"title": title, "summary": desc, "sourceUrl": link, "mode": mode})
+        if len(items) >= limit:
+            break
+    return items
+
+
+def fetch_url(url: str, timeout: int = 12) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def build_daily_payload(demo: bool = False, previous_path: Path | None = None) -> dict:
+    today = dt.date.today().isoformat()
+    result: dict = {"date": today, "kids": [], "general": [], "usedFallback": False}
+
+    if demo:
+        result["kids"] = parse_rss_items(DEMO_RSS_XML, mode="kids", limit=3)
+        result["general"] = parse_rss_items(DEMO_RSS_XML, mode="general", limit=3)
+        return result
+
+    for mode, urls in FEEDS.items():
+        collected: list[dict] = []
+        for url in urls:
+            try:
+                xml_text = fetch_url(url)
+                collected.extend(parse_rss_items(xml_text, mode=mode, limit=3))
+                if len(collected) >= 3:
+                    break
+            except Exception as exc:
+                print(f"[warn] failed to fetch {url}: {exc}", file=sys.stderr)
+        result[mode] = collected[:3]
+
+    if (not result["kids"] or not result["general"]) and previous_path and previous_path.exists():
+        try:
+            prev = json.loads(previous_path.read_text(encoding="utf-8"))
+            for mode in ("kids", "general"):
+                if not result[mode] and prev.get(mode):
+                    result[mode] = prev[mode]
+                    result["usedFallback"] = True
+        except Exception:
+            pass
+
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch daily RSS items safely for Today English")
+    parser.add_argument("--demo", action="store_true", help="Run with built-in sample RSS XML")
+    parser.add_argument("--out", default="src/data/daily-feed.json", help="Output JSON path")
+    args = parser.parse_args()
+
+    out_path = Path(args.out)
+    payload = build_daily_payload(demo=args.demo, previous_path=out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Saved {len(payload['kids'])} kids / {len(payload['general'])} general items to {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

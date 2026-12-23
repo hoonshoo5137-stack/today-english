@@ -1,0 +1,9 @@
+{
+  "name": "today-english-daily-news",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/domain.test.mjs tests/seed.test.mjs && python3 -m unittest tests/test_fetch_news.py -v"
+  }
+}

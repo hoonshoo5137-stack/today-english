@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 매일 자동 생성되는 공개 학습 레슨: 모든 사용자 읽기 전용
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 사용자 개인 프로필·진도·복습함: 본인 계정만 읽기/쓰기
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

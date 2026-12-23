@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF7B5C" />
+  <title>Today English · 매일 뉴스 영어</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-mode="kids">
+  <div class="app-shell">
+    <aside class="side-rail" aria-label="주 메뉴">
+      <div class="brand">
+        <div class="brand-badge" id="brandBadge">🦊</div>
+        <div>
+          <div class="brand-title">Today English</div>
+          <div class="brand-sub" id="brandSub">키즈 · 일반 매일 뉴스 영어</div>
+        </div>
+      </div>
+
+      <div class="streak-pill" id="sideStreak">🔥 0일 연속</div>
+
+      <nav class="nav-list" id="sideNav"></nav>
+
+      <div class="auth-box" id="authBox"></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="mobile-header">
+        <div class="brand-inline">
+          <span class="brand-badge small" id="mobileBadge">🦊</span>
+          <span class="brand-title small">Today English</span>
+        </div>
+        <div class="mobile-badges">
+          <span class="streak-pill compact" id="mobileStreak">🔥 0일</span>
+          <button class="chip-btn" id="mobileAuthBtn" type="button">로그인</button>
+        </div>
+      </header>
+
+      <div class="content-wrap" id="viewRoot"></div>
+    </main>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="모바일 하단 메뉴"></nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
