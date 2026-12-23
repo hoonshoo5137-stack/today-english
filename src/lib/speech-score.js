@@ -2,6 +2,10 @@
  * Today English — speech-score.js  (v4)
  * 위치: src/lib/speech-score.js  (루트의 speech-score.js는 실제 앱이 쓰지 않음)
  *
+ * 바뀐 점 (v5)
+ * - 인식이 글자를 하나도 못 받고 끝나는 일이 2번 연속이면 녹음·재생 모드로 자동 전환
+ *   (폰의 구글 음성 서비스가 꺼져 있을 때 "목소리가 작아요"만 반복되던 문제)
+ *
  * 바뀐 점 (v4)
  * - 버전 표시용 SPEECH_SCORE_VERSION 추가 (폰이 새 코드를 쓰는지 확인용)
  * - 음성인식 중에는 getUserMedia/MediaRecorder를 절대 같이 열지 않음
@@ -13,11 +17,14 @@
  *   · onLevels는 녹음 모드에서만 호출 (인식 중에는 마이크 충돌 때문에 호출 안 함)
  */
 
-export const SPEECH_SCORE_VERSION = 'speech-v4';
+export const SPEECH_SCORE_VERSION = 'speech-v5';
 
 const SILENCE_MS = 1600;
 const MAX_MS = 9000;
 const LEVEL_BARS = 12;
+const EMPTY_LIMIT = 2; // 글자 0개 종료가 이 횟수만큼 연속이면 녹음 모드로
+
+let emptyStreak = 0;
 
 let activeRecognition = null;
 let silenceTimer = null;
@@ -193,7 +200,9 @@ function openRecorderFallback({ onError, onEnd, onLevels, onRecordingReady, reas
   bar.className = 'te-rec-bar';
   const hint = (reason === 'not-allowed' || reason === 'service-not-allowed')
     ? '<div class="te-rec-hint">점수 채점은 이 폰의 음성 인식 설정 때문에 꺼져 있어요. 녹음해서 원어민 발음과 비교해 보세요.</div>'
-    : '';
+    : reason === 'no-transcript'
+      ? '<div class="te-rec-hint">이 폰에서 음성 인식이 소리를 받지 못하고 있어요. 녹음해서 원어민 발음과 비교해 보세요. (설정 &gt; 애플리케이션에서 \'Google 음성 인식 및 합성\'이 켜져 있으면 점수 채점도 돼요)</div>'
+      : '';
   bar.innerHTML = `
     <div class="te-rec-top">
       <span data-te="status">🎙️ 내 목소리 녹음으로 연습해요</span>
@@ -337,8 +346,10 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd, 
   };
 
   const finishWithBest = () => {
-    if (latestTranscript) finish('result', latestTranscript);
-    else finish('error', 'no-speech');
+    if (latestTranscript) { emptyStreak = 0; finish('result', latestTranscript); return; }
+    emptyStreak += 1;
+    if (emptyStreak >= EMPTY_LIMIT) { emptyStreak = 0; finish('fallback', 'no-transcript'); return; }
+    finish('error', 'no-speech');
   };
 
   maxTimer = setTimeout(finishWithBest, MAX_MS);
@@ -350,7 +361,7 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd, 
     const { text, isFinal } = readTranscript(event);
     if (!text) return;
     latestTranscript = text;
-    if (isFinal) { finish('result', latestTranscript); return; }
+    if (isFinal) { emptyStreak = 0; finish('result', latestTranscript); return; }
     if (silenceTimer) clearTimeout(silenceTimer);
     silenceTimer = setTimeout(finishWithBest, SILENCE_MS);
   };
@@ -364,7 +375,7 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd, 
       finish('fallback', code);
       return;
     }
-    if (latestTranscript) finish('result', latestTranscript);
+    if (latestTranscript) { emptyStreak = 0; finish('result', latestTranscript); }
     else finish('error', code);
   };
 
@@ -380,3 +391,6 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd, 
   }
   return true;
 }
+
+// 테스트용: 연속 0글자 횟수 초기화
+export function _resetEmptyStreak() { emptyStreak = 0; }
