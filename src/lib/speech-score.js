@@ -45,8 +45,6 @@ export function scoreSpeech(targetText, spokenText, mode = 'kids') {
     };
   }
 
-  // Build frequency map of spoken words so minor extra words or small order slips
-  // don't unfairly zero out the score for kids or casual reading practice.
   const spokenCounts = new Map();
   for (const w of spokenNorm) {
     spokenCounts.set(w, (spokenCounts.get(w) || 0) + 1);
@@ -128,6 +126,7 @@ function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }
       if (typeof onResult === 'function') onResult(transcript);
     };
     rec.onerror = event => {
+      alert('SR 오류: ' + (event?.error || 'none'));
       if (typeof onError === 'function') onError(event?.error || 'error');
     };
     rec.onend = () => {
@@ -136,7 +135,8 @@ function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }
     };
     rec.start();
     return true;
-  } catch {
+  } catch (err) {
+    alert('START 오류: ' + (err?.name || 'none') + ' / ' + (err?.message || ''));
     activeRecognition = null;
     if (typeof onError === 'function') onError('start-failed');
     return false;
@@ -145,6 +145,7 @@ function startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId }
 
 export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
   if (!isSpeechRecognitionSupported()) {
+    alert('SR 미지원');
     if (typeof onError === 'function') onError('unsupported');
     return false;
   }
@@ -152,13 +153,10 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
   stopListening();
   const sessionId = listenSessionId;
 
-  // Already granted in this session or no mediaDevices API -> start synchronously
   if (micPermissionGranted || !navigator?.mediaDevices?.getUserMedia) {
     return startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
   }
 
-  // Trigger standard browser microphone permission prompt first,
-  // then immediately release the stream so SpeechRecognition can use the mic cleanly.
   navigator.mediaDevices
     .getUserMedia({ audio: true })
     .then(stream => {
@@ -168,6 +166,7 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
       startRecognition({ lang, onStart, onResult, onError, onEnd, sessionId });
     })
     .catch(err => {
+      alert('MIC 오류: ' + (err?.name || 'none') + ' / ' + (err?.message || ''));
       if (sessionId !== listenSessionId) return;
       const name = err?.name || '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
