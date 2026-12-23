@@ -11,6 +11,13 @@ import {
   listEnglishVoices,
 } from './lib/tts.js';
 import { getDueReviews } from './lib/srs.js';
+import {
+  scoreSpeech,
+  isSpeechRecognitionSupported,
+  listenOnce,
+  stopListening,
+  getPassThreshold,
+} from './lib/speech-score.js';
 
 const TABS = [
   { id: 'today', icon: '📖', label: '오늘의 학습' },
@@ -45,6 +52,9 @@ const ui = {
   selectedLessonId: null,
   showKo: false,
   checkedSpeaking: {},
+  speakingResults: {},
+  speakingAttempts: {},
+  listeningIdx: null,
   fillChoice: null,
   dialogueChoice: null,
   pickedWordIndices: [],
@@ -73,6 +83,10 @@ function resetLessonProgress() {
   ui.step = 0;
   ui.showKo = false;
   ui.checkedSpeaking = {};
+  ui.speakingResults = {};
+  ui.speakingAttempts = {};
+  ui.listeningIdx = null;
+  stopListening();
   ui.fillChoice = null;
   ui.dialogueChoice = null;
   ui.pickedWordIndices = [];
@@ -134,6 +148,8 @@ function renderChrome(state) {
     btn.addEventListener('click', () => {
       ui.tab = btn.dataset.tab;
       stopSpeech();
+      stopListening();
+      ui.listeningIdx = null;
       ui.playing = false;
       render();
     });
@@ -279,22 +295,43 @@ function renderTodayView(state, root) {
       ${renderSpeedPanel(state.profile.ttsRate, fullText)}
     `;
   } else if (ui.step === 1) {
+    const recSupported = isSpeechRecognitionSupported();
+    const threshold = getPassThreshold(state.profile.trackMode);
     bodyHtml = `
-      <div class="step-label">${stepNames[1]} · 핵심 3문장 · 2분</div>
+      <div class="step-label">${stepNames[1]} · 핵심 3문장 · 통과 기준 ${threshold}점 · 2분</div>
       ${lesson.speakingSentences.map((s, idx) => {
         const checked = Boolean(ui.checkedSpeaking[idx]);
+        const result = ui.speakingResults[idx];
+        const attempts = ui.speakingAttempts[idx] || 0;
+        const isListening = ui.listeningIdx === idx;
         return `
           <div class="speaking-card ${checked ? 'checked' : ''}">
             <div class="sentence-en">${escapeHtml(s.en)}</div>
             <div class="sentence-ko">${escapeHtml(s.ko)}</div>
             <div class="speaking-actions">
               <button type="button" class="chip-btn" data-speak="${escapeHtml(s.en)}">🔊 듣기 (${state.profile.ttsRate.toFixed(1)}x)</button>
-              <button type="button" class="chip-btn ${checked ? 'active' : ''}" data-check-speak="${idx}">${checked ? '✅ 따라 말했어요' : '🎤 따라 말했어요 체크'}</button>
+              ${recSupported
+                ? `<button type="button" class="chip-btn rec-btn ${isListening ? 'listening' : ''}" data-rec-speak="${idx}">${isListening ? '⏹ 듣는 중… (중지)' : (result ? '🎤 한 번 더 도전' : '🎤 따라 읽고 채점')}</button>`
+                : ''}
+              <button type="button" class="chip-btn ${checked ? 'active' : ''}" data-check-speak="${idx}">${checked ? '✅ 완료' : '✓ 체크'}</button>
               <button type="button" class="chip-btn" data-save-review="${idx}">헷갈려요(복습 추가)</button>
             </div>
+            ${result ? `
+              <div class="speech-result ${result.passed ? 'pass' : ''}">
+                <div class="speech-result-head">
+                  <span class="score-badge ${result.passed ? 'pass' : 'retry'}">${result.passed ? '⭐ 통과' : '💪 다시 도전'} · ${result.score}점 (${result.matchedCount}/${result.totalCount})</span>
+                  <span style="font-size:13px;font-weight:700;">${escapeHtml(result.feedbackKo)}</span>
+                </div>
+                <div class="word-eval-row">
+                  ${result.words.map(w => `<span class="eval-word ${w.matched ? 'ok' : 'miss'}">${escapeHtml(w.word)}</span>`).join('')}
+                </div>
+                <div class="speech-transcript">인식된 문장: ${escapeHtml(result.transcript || '(들리지 않았어요)')}${attempts >= 2 && !result.passed ? ' · 2번 연습 완료! 다음으로 넘어가도 괜찮아요.' : ''}</div>
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('')}
+      ${!recSupported ? `<div class="speech-hint">※ 마이크 자동 채점은 PC·갤럭시 크롬(Chrome)에서 가장 잘 작동해요. 지금 브라우저에서도 <b>✓ 체크</b> 버튼으로 계속 학습할 수 있어요.</div>` : `<div class="speech-hint">※ ${state.profile.trackMode === 'kids' ? '키즈 모드는 60점 이상이면 통과해요! 주황색 단어만 한 번 더 읽어보세요.' : '일반 모드는 80점 이상이면 통과해요. 내가 말한 문장과 원문을 비교해 보세요.'}</div>`}
     `;
   } else if (ui.step === 2) {
     bodyHtml = `
@@ -448,6 +485,58 @@ function renderTodayView(state, root) {
 
   document.querySelectorAll('[data-speak]').forEach(btn => {
     btn.onclick = () => speakText(btn.dataset.speak, { rate: state.profile.ttsRate, voiceName: state.profile.voiceName || '' });
+  });
+
+  document.querySelectorAll('[data-rec-speak]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.recSpeak);
+      if (ui.listeningIdx === idx) {
+        stopListening();
+        ui.listeningIdx = null;
+        render();
+        return;
+      }
+      stopSpeech();
+      ui.playing = false;
+      const target = lesson.speakingSentences[idx]?.en || '';
+      const mode = state.profile.trackMode;
+      ui.listeningIdx = idx;
+      render();
+      listenOnce({
+        lang: 'en-US',
+        onResult: transcript => {
+          const attempts = (ui.speakingAttempts[idx] || 0) + 1;
+          ui.speakingAttempts[idx] = attempts;
+          const res = scoreSpeech(target, transcript, mode);
+          ui.speakingResults[idx] = res;
+          if (res.passed || attempts >= 2) {
+            ui.checkedSpeaking[idx] = true;
+          }
+          ui.listeningIdx = null;
+          showToast(res.passed ? `통과! ${res.score}점` : `${res.score}점 · 한 번 더 읽어볼까요?`);
+          render();
+        },
+        onError: err => {
+          ui.listeningIdx = null;
+          if (err === 'not-allowed' || err === 'service-not-allowed') {
+            showToast('브라우저 마이크 권한을 허용해 주세요.');
+          } else if (err === 'no-speech') {
+            showToast('목소리가 잘 들리지 않았어요. 조금 더 크게 읽어주세요.');
+          } else if (err === 'unsupported') {
+            showToast('크롬 브라우저에서 음성 인식을 사용할 수 있어요.');
+          } else {
+            showToast('음성 인식을 다시 시도해 주세요.');
+          }
+          render();
+        },
+        onEnd: () => {
+          if (ui.listeningIdx === idx) {
+            ui.listeningIdx = null;
+            render();
+          }
+        },
+      });
+    };
   });
 
   document.querySelectorAll('[data-check-speak]').forEach(btn => {
