@@ -1,4 +1,4 @@
-const CACHE_NAME = 'today-english-v2';
+const CACHE_NAME = 'today-english-v3';
 const CORE_ASSETS = [
   './index.html',
   './styles.css',
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   './src/lib/safety.js',
   './src/lib/store.js',
   './src/data/seed-lessons.js',
+  './src/data/roleplay-data.js',
+  './src/data/mini-dict.js',
 ];
 
 self.addEventListener('install', event => {
@@ -28,9 +30,28 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
+// Network-first for app files so future updates always appear immediately
+// without getting stuck on stale browser cache; offline fallback uses cache.
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const req = event.request;
+  const url = new URL(req.url);
+  const isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.endsWith('/');
+  if (isCode) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request))
+    caches.match(req).then(cached => cached || fetch(req))
   );
 });
