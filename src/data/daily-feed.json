@@ -2,35 +2,41 @@
   "date": "2026-12-23",
   "kids": [
     {
-      "title": "Scientists Discover Glow-in-the-Dark Frog in Rainforest",
-      "summary": "A tiny tree frog shines softly under special light, helping researchers study forest life.",
-      "sourceUrl": "https://example.com/frog-discovery",
+      "title": "How do algae communicate?",
+      "summary": "+ Audio version of article\n+ SJK Scientific skill practice\n+ Curated links to neuroscience experiments\nThe post How do algae communicate? appeared first on Science Journal for Kids and Teens.",
+      "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
       "mode": "kids"
     },
     {
-      "title": "Solar Roofs Help Schools Cut Daytime Power Costs",
-      "summary": "Community schools report steadier electricity bills after adding rooftop solar panels.",
-      "sourceUrl": "https://example.com/solar-schools",
+      "title": "What do chemical clues tell us about sharks and rays?",
+      "summary": "+ Audio version of article\n+ Curated links to food web activities\nThe post What do chemical clues tell us about sharks and rays? appeared first on Science Journal for Kids and Teens.",
+      "sourceUrl": "https://www.sciencejournalforkids.org/articles/what-do-chemical-clues-tell-us-about-sharks-and-rays/",
+      "mode": "kids"
+    },
+    {
+      "title": "Butterflies and moths can look very similar – why?",
+      "summary": "+ Audio version of article\n+ Curated links to convergent evolution activities\nThe post Butterflies and moths can look very similar – why? appeared first on Science Journal for Kids and Teens.",
+      "sourceUrl": "https://www.sciencejournalforkids.org/articles/butterflies-and-moths-can-look-very-similar-why/",
       "mode": "kids"
     }
   ],
   "general": [
     {
-      "title": "Scientists Discover Glow-in-the-Dark Frog in Rainforest",
-      "summary": "A tiny tree frog shines softly under special light, helping researchers study forest life.",
-      "sourceUrl": "https://example.com/frog-discovery",
+      "title": "Final supermoon of 2026 to brighten UK skies tonight",
+      "summary": "December's Cold Moon will be the closest full Moon to Earth in 2026, appearing larger and brighter than usual as it reaches peak fullness.",
+      "sourceUrl": "https://www.bbc.co.uk/weather/articles/crly5zexykv0o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "Breaking: Violence and murder suspect arrested downtown",
-      "summary": "Police responded to an overnight crime scene.",
-      "sourceUrl": "https://example.com/unsafe",
+      "title": "Mistletoe claims world record for its super-sized genome",
+      "summary": "European mistletoe has the largest genome of any organism to be sequenced and assembled into order.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c8r4gyq79eygo?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "Solar Roofs Help Schools Cut Daytime Power Costs",
-      "summary": "Community schools report steadier electricity bills after adding rooftop solar panels.",
-      "sourceUrl": "https://example.com/solar-schools",
+      "title": "Severe weather threatens busy US holiday travel",
+      "summary": "Powerful winter storms are hitting much of the US this week, bringing heavy rain and snow ahead of Christmas.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     }
   ],
