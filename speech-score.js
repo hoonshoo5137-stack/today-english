@@ -1,11 +1,13 @@
 /**
- * Zero-cost browser speech recognition & hybrid word-match scoring.
- *
- * - kids mode:    pass threshold 60% (gentle feedback, orange for missed words)
- * - general mode: pass threshold 80% (stricter score + recognized transcript comparison)
+ * Zero-cost browser speech recognition, live mic waveform analyzer,
+ * local-only voice playback recording, and hybrid word-match scoring.
  */
 
 let activeRecognition = null;
+let activeStream = null;
+let activeAudioCtx = null;
+let activeRaf = null;
+let activeRecorder = null;
 
 export function getPassThreshold(mode = 'kids') {
   return mode === 'kids' ? 60 : 80;
@@ -43,8 +45,6 @@ export function scoreSpeech(targetText, spokenText, mode = 'kids') {
     };
   }
 
-  // Build frequency map of spoken words so minor extra words or small order slips
-  // don't unfairly zero out the score for kids or casual reading practice.
   const spokenCounts = new Map();
   for (const w of spokenNorm) {
     spokenCounts.set(w, (spokenCounts.get(w) || 0) + 1);
@@ -95,6 +95,37 @@ export function isSpeechRecognitionSupported() {
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
+function stopAudioPipeline() {
+  if (activeRaf) {
+    cancelAnimationFrame(activeRaf);
+    activeRaf = null;
+  }
+  if (activeRecorder) {
+    try {
+      if (activeRecorder.state !== 'inactive') activeRecorder.stop();
+    } catch {
+      // ignore
+    }
+    activeRecorder = null;
+  }
+  if (activeStream) {
+    try {
+      activeStream.getTracks().forEach(t => t.stop());
+    } catch {
+      // ignore
+    }
+    activeStream = null;
+  }
+  if (activeAudioCtx) {
+    try {
+      activeAudioCtx.close();
+    } catch {
+      // ignore
+    }
+    activeAudioCtx = null;
+  }
+}
+
 export function stopListening() {
   if (activeRecognition) {
     try {
@@ -104,15 +135,92 @@ export function stopListening() {
     }
     activeRecognition = null;
   }
+  stopAudioPipeline();
 }
 
-export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd } = {}) {
+/**
+ * Start speech recognition + live Web Audio waveform levels + optional local-only
+ * voice recording playback (kept purely in browser memory, never uploaded).
+ */
+export function listenOnce({
+  lang = 'en-US',
+  onStart,
+  onResult,
+  onError,
+  onEnd,
+  onLevels,
+  onRecordingReady,
+} = {}) {
   if (!isSpeechRecognitionSupported()) {
     if (typeof onError === 'function') onError('unsupported');
     return false;
   }
   stopListening();
   const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // Start optional real mic waveform + local-only voice clip recording
+  if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+    navigator.mediaDevices
+      .getUserMedia({ audio: true })
+      .then(stream => {
+        if (!activeRecognition) {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
+        activeStream = stream;
+
+        // Live waveform levels via Web Audio AnalyserNode
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && typeof onLevels === 'function') {
+          const ctx = new AudioCtx();
+          activeAudioCtx = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 64;
+          source.connect(analyser);
+          const bins = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            if (!activeAudioCtx) return;
+            analyser.getByteFrequencyData(bins);
+            const bars = [];
+            const barCount = 18;
+            for (let i = 0; i < barCount; i++) {
+              const raw = bins[Math.min(bins.length - 1, i)] || 0;
+              bars.push(Math.max(0.14, Math.min(1, raw / 190)));
+            }
+            onLevels(bars);
+            activeRaf = requestAnimationFrame(tick);
+          };
+          tick();
+        }
+
+        // Local-only MediaRecorder for "내 목소리 듣기" comparison
+        if (typeof MediaRecorder !== 'undefined' && typeof onRecordingReady === 'function') {
+          try {
+            const chunks = [];
+            const recorder = new MediaRecorder(stream);
+            activeRecorder = recorder;
+            recorder.ondataavailable = e => {
+              if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+            recorder.onstop = () => {
+              if (chunks.length > 0) {
+                const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+                const url = URL.createObjectURL(blob);
+                onRecordingReady(url);
+              }
+            };
+            recorder.start();
+          } catch {
+            // graceful fallback if MediaRecorder unsupported
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback: CSS animated waveform still works even without getUserMedia stream
+      });
+  }
+
   try {
     const rec = new Ctor();
     rec.lang = lang;
@@ -132,12 +240,14 @@ export function listenOnce({ lang = 'en-US', onStart, onResult, onError, onEnd }
       if (typeof onError === 'function') onError(event?.error || 'error');
     };
     rec.onend = () => {
+      stopAudioPipeline();
       if (activeRecognition === rec) activeRecognition = null;
       if (typeof onEnd === 'function') onEnd();
     };
     rec.start();
     return true;
   } catch {
+    stopAudioPipeline();
     activeRecognition = null;
     if (typeof onError === 'function') onError('start-failed');
     return false;
