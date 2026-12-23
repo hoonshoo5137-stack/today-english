@@ -30,5 +30,6 @@ jobs:
           if [ -n "$(git status --porcelain src/data/daily-feed.json audio)" ]; then
             git add src/data/daily-feed.json audio
             git commit -m "chore: update daily RSS feed and neural audio"
+            git pull --rebase origin main
             git push
           fi
