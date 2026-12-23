@@ -21,7 +21,7 @@ import {
 import { getRoleplayTurns } from './data/roleplay-data.js';
 import { lookupWord, cleanWord } from './data/mini-dict.js';
 
-const APP_VERSION = 'v3.0 · speech-v4';
+const APP_VERSION = 'v3.0 · speech-v5';
 
 const TABS = [
   { id: 'today', icon: '📖', label: '오늘의 학습' },
