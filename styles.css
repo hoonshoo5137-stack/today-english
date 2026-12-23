@@ -483,6 +483,13 @@ body[data-mode="kids"] .sentence-en { font-size: 20px; }
   transition: all 0.14s ease;
 }
 .opt-btn:hover { border-color: var(--sky); }
+.opt-btn.picked {
+  border-color: var(--sky);
+  background: var(--sky-soft, #e8f4fd);
+  color: #0b4f82;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px rgba(74, 168, 232, 0.2);
+}
 .opt-btn.correct {
   background: var(--mint-soft);
   border-color: var(--mint);
@@ -744,4 +751,83 @@ body[data-mode="kids"] .sentence-en { font-size: 20px; }
   .mode-grid { grid-template-columns: 1fr; }
   .sticker-grid { gap: 6px; }
   .sticker-cell { padding: 8px 2px; }
+}
+
+/* Speech recognition & scoring feedback (Step 2) */
+.chip-btn.rec-btn.listening {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  animation: pulse-rec 1.1s ease-in-out infinite;
+}
+@keyframes pulse-rec {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.speech-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 2px solid var(--line);
+}
+.speech-result.pass {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+}
+.speech-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+}
+.score-badge.pass {
+  background: var(--mint);
+  color: #fff;
+}
+.score-badge.retry {
+  background: #ffd9a8;
+  color: #7a4200;
+}
+.word-eval-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+.eval-word {
+  padding: 4px 9px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.eval-word.ok {
+  background: #d8f5e8;
+  color: #156643;
+}
+.eval-word.miss {
+  background: #ffebd2;
+  color: #9a4b00;
+  text-decoration: underline wavy #e69138;
+}
+.speech-transcript {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.speech-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
 }

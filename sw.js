@@ -1,10 +1,11 @@
-const CACHE_NAME = 'today-english-v1';
+const CACHE_NAME = 'today-english-v2';
 const CORE_ASSETS = [
   './index.html',
   './styles.css',
   './manifest.json',
   './src/app.js',
   './src/lib/tts.js',
+  './src/lib/speech-score.js',
   './src/lib/srs.js',
   './src/lib/safety.js',
   './src/lib/store.js',
