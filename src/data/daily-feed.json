@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "kids": [
     {
       "title": "How do algae communicate?",
@@ -22,23 +22,23 @@
   ],
   "general": [
     {
-      "title": "Severe weather threatens busy US holiday travel",
-      "summary": "Powerful winter storms are hitting much of the US this week, bringing heavy rain and snow ahead of Christmas.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss",
+      "title": "Thousands of US flights delayed by Christmas Eve storm",
+      "summary": "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "Dozens killed in second deadly mudslide in Peru in a week",
-      "summary": "The mudslides come during increased rain and flooding linked to this year's strongest-ever El Niño phenomenon.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c8755641ylxeo?at_medium=RSS&at_campaign=rss",
+      "title": "Christmas Eve spacewalk disrupted by 'finicky' connector on International Space Station",
+      "summary": "Two astronauts floated outside for the urgent mission but could not disconnect one of four ammonia lines on the failing coolant pump.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6999rjzyrnlo?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "Final supermoon of 2026 to brighten UK skies tonight",
-      "summary": "December's Cold Moon will be the closest full Moon to Earth in 2026, appearing larger and brighter than usual as it reaches peak fullness.",
-      "sourceUrl": "https://www.bbc.co.uk/weather/articles/crly5zexykv0o?at_medium=RSS&at_campaign=rss",
+      "title": "Couple told to move caravan parked outside their flood-wrecked home",
+      "summary": "Mike Dowling and Lindsey Jenkins moved into the caravan after flooding caused by a quarry blast.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c64ggv8gkwxzo?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     }
   ],
-  "usedFallback": false
+  "usedFallback": true
 }
