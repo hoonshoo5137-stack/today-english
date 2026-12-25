@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "kids": [
     {
       "title": "How do algae communicate?",
@@ -43,13 +43,13 @@
   ],
   "general": [
     {
-      "title": "US storms leave over 200,000 without power and travel disrupted on Christmas Day",
-      "summary": "About 239,000 customers have lost power, mainly on the East Coast, and hundreds of flights are cancelled.",
+      "title": "US storms leave thousands without power and travel disrupted on Christmas Day",
+      "summary": "The northeast has been hardest hit, and more than 2,700 flights have been delayed and 400 cancelled so far.",
       "sourceUrl": "https://www.bbc.co.uk/news/articles/ck055pjm7gyno?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "US storms leave over 200,000 without power and travel disrupted on Christmas Day": "미국 폭풍으로 20만 명 이상이 정전 피해를 입고 성탄절에 교통이 두절되었습니다.",
-        "About 239,000 customers have lost power, mainly on the East Coast, and hundreds of flights are cancelled.": "주로 동부 해안 지역에서 약 239,000명의 고객이 정전을 겪었고, 수백 편의 항공편이 취소되었습니다."
+        "US storms leave thousands without power and travel disrupted on Christmas Day": "미국 폭풍으로 수천 명이 정전 피해를 입고 성탄절에 교통이 두절되었습니다.",
+        "The northeast has been hardest hit, and more than 2,700 flights have been delayed and 400 cancelled so far.": "북동부가 가장 큰 피해를 입었으며, 지금까지 2,700편 이상의 항공편이 지연되고 400편이 취소되었습니다."
       }
     },
     {
