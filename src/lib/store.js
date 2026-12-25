@@ -1,6 +1,7 @@
 import { SEED_LESSONS } from '../data/seed-lessons.js';
 import { clampRate, getDefaultRate } from './tts.js';
 import { upsertReviewItem, markReviewAnswer } from './srs.js';
+import { fetchDailyFeedLessons } from './daily-feed.js';
 
 const STORAGE_KEY = 'daily_english_state_v1';
 
@@ -129,11 +130,16 @@ export function createStore(firebaseConfig = null) {
       if (!lessonsSnap.empty) {
         const remote = [];
         lessonsSnap.forEach(docSnap => remote.push(docSnap.data()));
-        const byId = new Map(SEED_LESSONS.map(l => [l.id, l]));
+        const byId = new Map(state.lessons.map(l => [l.id, l]));
         for (const r of remote) {
           if (r && r.id && r.titleEn) byId.set(r.id, r);
         }
-        state.lessons = Array.from(byId.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        state.lessons = Array.from(byId.values()).sort((a, b) => {
+          const dateCmp = (b.date || '').localeCompare(a.date || '');
+          if (dateCmp !== 0) return dateCmp;
+          if (Boolean(b.isDailyNews) !== Boolean(a.isDailyNews)) return b.isDailyNews ? 1 : -1;
+          return 0;
+        });
       }
     } catch {
       // Offline / rule error keeps seed lessons and local state working
@@ -149,8 +155,24 @@ export function createStore(firebaseConfig = null) {
     };
   }
 
+  async function mergeDailyFeed() {
+    const daily = await fetchDailyFeedLessons('./src/data/daily-feed.json');
+    if (daily.length === 0) return;
+    const byId = new Map(SEED_LESSONS.map(l => [l.id, l]));
+    for (const item of daily) {
+      if (item && item.id && item.titleEn) byId.set(item.id, item);
+    }
+    state.lessons = Array.from(byId.values()).sort((a, b) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '');
+      if (dateCmp !== 0) return dateCmp;
+      if (Boolean(b.isDailyNews) !== Boolean(a.isDailyNews)) return b.isDailyNews ? 1 : -1;
+      return 0;
+    });
+  }
+
   async function init() {
     loadLocal();
+    await mergeDailyFeed();
     if (isValidFirebaseConfig(firebaseConfig) && typeof window !== 'undefined') {
       try {
         const [appMod, authMod, fsMod] = await Promise.all([

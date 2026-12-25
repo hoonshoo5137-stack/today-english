@@ -1,32 +1,26 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "kids": [
     {
       "title": "How do algae communicate?",
-      "summary": "+ Audio version of article\n+ SJK Scientific skill practice\n+ Curated links to neuroscience experiments\nThe post How do algae communicate? appeared first on Science Journal for Kids and Teens.",
+      "summary": "+ Audio version of article + SJK Scientific skill practice + Curated links to neuroscience experiments The post How do algae communicate? appeared first on Science Journal for Kids and Teens .",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
       "mode": "kids"
     },
     {
       "title": "What do chemical clues tell us about sharks and rays?",
-      "summary": "+ Audio version of article\n+ Curated links to food web activities\nThe post What do chemical clues tell us about sharks and rays? appeared first on Science Journal for Kids and Teens.",
+      "summary": "+ Audio version of article + Curated links to food web activities The post What do chemical clues tell us about sharks and rays? appeared first on Science Journal for Kids and Teens .",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/what-do-chemical-clues-tell-us-about-sharks-and-rays/",
       "mode": "kids"
     },
     {
       "title": "Butterflies and moths can look very similar – why?",
-      "summary": "+ Audio version of article\n+ Curated links to convergent evolution activities\nThe post Butterflies and moths can look very similar – why? appeared first on Science Journal for Kids and Teens.",
+      "summary": "+ Audio version of article + Curated links to convergent evolution activities The post Butterflies and moths can look very similar – why? appeared first on Science Journal for Kids and Teens .",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/butterflies-and-moths-can-look-very-similar-why/",
       "mode": "kids"
     }
   ],
   "general": [
-    {
-      "title": "Thousands of US flights delayed by Christmas Eve storm",
-      "summary": "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
-      "mode": "general"
-    },
     {
       "title": "Christmas Eve spacewalk disrupted by 'finicky' connector on International Space Station",
       "summary": "Two astronauts floated outside for the urgent mission but could not disconnect one of four ammonia lines on the failing coolant pump.",
@@ -38,7 +32,13 @@
       "summary": "Mike Dowling and Lindsey Jenkins moved into the caravan after flooding caused by a quarry blast.",
       "sourceUrl": "https://www.bbc.co.uk/news/articles/c64ggv8gkwxzo?at_medium=RSS&at_campaign=rss",
       "mode": "general"
+    },
+    {
+      "title": "A stormy Christmas Eve and more travel disruption ahead for millions of Americans",
+      "summary": "The US North East and North West will wake up to heavy rain and flood warnings as hundreds more flights are delayed or cancelled.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
+      "mode": "general"
     }
   ],
-  "usedFallback": true
+  "usedFallback": false
 }

@@ -21,7 +21,7 @@ import {
 import { getRoleplayTurns } from './data/roleplay-data.js';
 import { lookupWord, cleanWord } from './data/mini-dict.js';
 
-const APP_VERSION = 'v3.0 · speech-v5';
+const APP_VERSION = 'v3.2';
 
 const TABS = [
   { id: 'today', icon: '📖', label: '오늘의 학습' },
@@ -1145,6 +1145,6 @@ function render() {
 
 store.subscribe(() => render());
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch(err => console.warn('[SW] register failed:', err));
 }
 store.init();

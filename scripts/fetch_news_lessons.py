@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily free RSS news fetcher with kids safety filter and fallback preservation.
+"""Daily free RSS news fetcher with kids/general safety filter and fallback preservation.
 
 Uses pure Python stdlib (no paid dependencies).
 Usage:
@@ -17,6 +17,7 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 USER_AGENT = (
     "Mozilla/5.0 (compatible; Google-Agent; "
@@ -34,6 +35,7 @@ FEEDS = {
     ],
 }
 
+# Aligned with src/lib/safety.js
 BLOCKED_EN_PATTERNS = [
     re.compile(r"\bmurder\w*\b", re.I),
     re.compile(r"\bkill(?:ed|ing|er|s)?\b", re.I),
@@ -48,8 +50,18 @@ BLOCKED_EN_PATTERNS = [
     re.compile(r"\bbomb(?:ing|s)?\b", re.I),
     re.compile(r"\babus(?:e|ed|ing)\b", re.I),
     re.compile(r"\bgambl\w*\b", re.I),
+    re.compile(r"\bcasino\w*\b", re.I),
+    re.compile(r"\bporn\w*\b", re.I),
+    re.compile(r"\bdrug(?:s)?\b", re.I),
+    re.compile(r"\boverdos\w*\b", re.I),
+    re.compile(r"\bfatal(?:ity|ities)?\b", re.I),
+    re.compile(r"\bblood(?:y|shed)?\b", re.I),
     re.compile(r"\bcrime\w*\b", re.I),
     re.compile(r"\barrest\w*\b", re.I),
+    re.compile(r"\bprison\w*\b", re.I),
+    re.compile(r"\bstab(?:bed|bing)?\b", re.I),
+    re.compile(r"\bfraud\w*\b", re.I),
+    re.compile(r"\bpolitics?\b", re.I),
     re.compile(r"\belection\w*\b", re.I),
 ]
 
@@ -82,7 +94,7 @@ def is_safe_for_kids(text: str) -> bool:
 
 
 def strip_html(text: str) -> str:
-    return re.sub(r"<[^>]+>", "", text or "").strip()
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
 
 
 def parse_rss_items(xml_text: str, mode: str = "general", limit: int = 3) -> list[dict]:
@@ -108,8 +120,16 @@ def fetch_url(url: str, timeout: int = 12) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
+def is_demo_feed(payload: dict) -> bool:
+    for mode in ("kids", "general"):
+        for item in payload.get(mode) or []:
+            if "example.com" in str(item.get("sourceUrl", "")):
+                return True
+    return False
+
+
 def build_daily_payload(demo: bool = False, previous_path: Path | None = None) -> dict:
-    today = dt.date.today().isoformat()
+    today = dt.datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     result: dict = {"date": today, "kids": [], "general": [], "usedFallback": False}
 
     if demo:
@@ -132,10 +152,11 @@ def build_daily_payload(demo: bool = False, previous_path: Path | None = None) -
     if (not result["kids"] or not result["general"]) and previous_path and previous_path.exists():
         try:
             prev = json.loads(previous_path.read_text(encoding="utf-8"))
-            for mode in ("kids", "general"):
-                if not result[mode] and prev.get(mode):
-                    result[mode] = prev[mode]
-                    result["usedFallback"] = True
+            if not is_demo_feed(prev):
+                for mode in ("kids", "general"):
+                    if not result[mode] and prev.get(mode):
+                        result[mode] = prev[mode]
+                        result["usedFallback"] = True
         except Exception:
             pass
 
