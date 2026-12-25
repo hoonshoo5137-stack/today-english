@@ -15,6 +15,7 @@ import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -143,6 +144,45 @@ def fetch_url(url: str, timeout: int = 12) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
+def lesson_sentences(item: dict) -> list[str]:
+    """앱(src/lib/daily-feed.js)이 화면에 쓰는 제목과 앞 4문장. 나누는 규칙이 앱과 같아야 한다."""
+    text = item.get("summary") or item["title"]
+    parts = [s for s in re.split(r"(?<=[.!?])\s+", text) if len(s) >= 6] or [text]
+    return [item["title"], *parts[:4]]
+
+
+def translate_ko(text: str) -> str:
+    """무료 번역(MyMemory, 하루 5000자). 한글이 없는 답(한도 초과 안내 등)은 버린다."""
+    query = urllib.parse.urlencode({"q": text, "langpair": "en|ko", "mt": 1})
+    data = json.loads(fetch_url(f"https://api.mymemory.translated.net/get?{query}"))
+    ko = strip_html((data.get("responseData") or {}).get("translatedText") or "")
+    ok = str(data.get("responseStatus")) == "200" and re.search(r"[가-힣]", ko)
+    return ko if ok else ""
+
+
+def add_translations(payload: dict, previous: dict) -> None:
+    """문장별 한글 번역을 item["ko"]에 넣는다. 어제 번역은 다시 쓰고, 실패한 문장은 비워 둔다."""
+    items = [i for mode in ("kids", "general") for i in payload[mode]]
+    known: dict = {}
+    for mode in ("kids", "general"):
+        for old in previous.get(mode) or []:
+            known.update(old.get("ko") or {})
+    failures = 0
+    for item in items:
+        item["ko"] = {}
+        for sentence in lesson_sentences(item):
+            if sentence not in known and failures < 3:  # 번역 서버가 막히면 더 묻지 않는다
+                try:
+                    known[sentence] = translate_ko(sentence)
+                except Exception as exc:
+                    print(f"[warn] translation failed: {exc}", file=sys.stderr)
+                if not known.get(sentence):
+                    known.pop(sentence, None)
+                    failures += 1
+            if known.get(sentence):
+                item["ko"][sentence] = known[sentence]
+
+
 def is_demo_feed(payload: dict) -> bool:
     for mode in ("kids", "general"):
         for item in payload.get(mode) or []:
@@ -193,7 +233,13 @@ def main() -> int:
     args = parser.parse_args()
 
     out_path = Path(args.out)
+    try:
+        previous = json.loads(out_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = {}
     payload = build_daily_payload(demo=args.demo, previous_path=out_path)
+    if not args.demo:
+        add_translations(payload, previous)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved {len(payload['kids'])} kids / {len(payload['general'])} general items to {out_path}")

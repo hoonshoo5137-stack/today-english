@@ -90,13 +90,15 @@ export function normalizeDailyFeed(payload, { allowDemo = false } = {}) {
       const title = cleanText(item.title);
       const summary = cleanText(item.summary) || title;
       const sentences = splitIntoSentences(summary, 4);
+      // 번역이 없는 문장(번역 서버 장애 등)은 기존 안내문을 보여 준다
+      const ko = (en, fallback) => cleanText(item.ko?.[en]) || fallback;
       const passage = [
-        { en: title, ko: '오늘의 해외 뉴스 제목 (원문)' },
-        ...sentences.map(s => ({ en: s, ko: '원문 본문 문장 · 모르는 단어는 눌러 확인하세요.' })),
+        { en: title, ko: ko(title, '오늘의 해외 뉴스 제목 (원문)') },
+        ...sentences.map(s => ({ en: s, ko: ko(s, '원문 본문 문장 · 모르는 단어는 눌러 확인하세요.') })),
       ];
       const speakingSentences = [
-        { en: title, ko: '오늘 뉴스 제목 따라 말하기' },
-        ...sentences.slice(0, 2).map(s => ({ en: s, ko: '핵심 문장 따라 말하기' })),
+        { en: title, ko: ko(title, '오늘 뉴스 제목 따라 말하기') },
+        ...sentences.slice(0, 2).map(s => ({ en: s, ko: ko(s, '핵심 문장 따라 말하기') })),
       ];
 
       for (const level of levels) {
@@ -117,8 +119,8 @@ export function normalizeDailyFeed(payload, { allowDemo = false } = {}) {
             pattern: 'Today’s headline structure',
             explainKo: '실제 뉴스 제목과 본문에서 자주 쓰는 현재형·핵심 명사 구조를 확인해 보세요.',
             examples: [
-              { en: title, ko: '원문 헤드라인' },
-              { en: sentences[0] || title, ko: '핵심 요약 문장' },
+              { en: title, ko: ko(title, '원문 헤드라인') },
+              { en: sentences[0] || title, ko: ko(sentences[0] || title, '핵심 요약 문장') },
             ],
           },
           quiz: buildQuizFromItem(title, sentences, mode),

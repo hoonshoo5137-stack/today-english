@@ -65,6 +65,25 @@ class TestFetchNewsLessons(unittest.TestCase):
     def test_safety_filter_also_checks_abstract(self):
         self.assertEqual(self._items("+ Audio " + self.FOOTER, "Abstract The bomb was found."), [])
 
+    def test_translations_reuse_previous_and_drop_bad_answers(self):
+        asked = []
+        orig = fnl.fetch_url
+
+        def fake(url, timeout=12):
+            q = fnl.urllib.parse.parse_qs(fnl.urllib.parse.urlparse(url).query)["q"][0]
+            asked.append(q)
+            text = "MYMEMORY WARNING: LIMIT" if "Second" in q else "제목 번역"
+            return json.dumps({"responseStatus": 200, "responseData": {"translatedText": text}})
+
+        payload = {"kids": [{"title": "New title", "summary": "First line. Second line."}], "general": []}
+        try:
+            fnl.fetch_url = fake
+            fnl.add_translations(payload, {"kids": [{"ko": {"First line.": "첫 줄."}}]})
+        finally:
+            fnl.fetch_url = orig
+        self.assertEqual(asked, ["New title", "Second line."])
+        self.assertEqual(payload["kids"][0]["ko"], {"New title": "제목 번역", "First line.": "첫 줄."})
+
 
 if __name__ == "__main__":
     unittest.main()
