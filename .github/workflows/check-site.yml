@@ -1,0 +1,80 @@
+name: Static Site Verify & Deploy (GitHub Pages)
+
+# ※ 중요 (동훈 님 승인 필요):
+# 실제로 검사가 실패했을 때 배포를 '차단'하려면 저장소 Settings -> Pages -> Source를
+# "Deploy from a branch"에서 "GitHub Actions"로 변경해야 합니다.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Git ref or SHA to verify and deploy'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify HTML/CSS/JS/JSON refs, imports & syntax (v2)
+        run: node scripts/check_site.mjs .
+
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Auto-inject short commit SHA into sw.js CACHE_NAME
+        run: |
+          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
+          node -e "
+            const fs = require('node:fs');
+            let sw = fs.readFileSync('sw.js', 'utf8');
+            sw = sw.replace(/today-english-(?:__BUILD_SHA__|[a-z0-9._-]+)/, 'today-english-${SHORT_SHA}');
+            fs.writeFileSync('sw.js', sw, 'utf8');
+          "
+          grep -n "CACHE_NAME" sw.js
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
