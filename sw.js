@@ -18,7 +18,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE_ASSETS))
+      .then(cache => cache.addAll(CORE_ASSETS.map(path => new Request(path, { cache: 'no-cache' }))))
       .catch(err => {
         console.warn('[SW] CORE_ASSETS pre-cache failed:', err);
       })
@@ -43,8 +43,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   const isCode = /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.endsWith('/');
   if (isCode) {
+    // GitHub Pages는 파일을 10분간 브라우저에 보관시킨다. 새 버전이 바로 보이도록 매번 서버에 확인한다.
+    const fresh = url.origin === self.location.origin
+      ? new Request(req, { cache: 'no-cache' })
+      : req;
     event.respondWith(
-      fetch(req)
+      fetch(fresh)
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -54,7 +58,8 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => (await caches.match(req))
+          || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
     );
     return;
   }

@@ -59,16 +59,10 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      - name: Auto-inject short commit SHA into sw.js CACHE_NAME
+      - name: Stamp commit SHA into sw.js cache name and js/css URLs
         run: |
-          SHORT_SHA="$(git rev-parse --short=7 HEAD)"
-          node -e "
-            const fs = require('node:fs');
-            let sw = fs.readFileSync('sw.js', 'utf8');
-            sw = sw.replace(/today-english-(?:__BUILD_SHA__|[a-z0-9._-]+)/, 'today-english-${SHORT_SHA}');
-            fs.writeFileSync('sw.js', sw, 'utf8');
-          "
-          grep -n "CACHE_NAME" sw.js
+          node scripts/stamp_version.mjs "$(git rev-parse --short=7 HEAD)"
+          grep -n "CACHE_NAME =" sw.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
