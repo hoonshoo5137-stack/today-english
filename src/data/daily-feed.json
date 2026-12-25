@@ -3,40 +3,40 @@
   "kids": [
     {
       "title": "How do algae communicate?",
-      "summary": "+ Audio version of article + SJK Scientific skill practice + Curated links to neuroscience experiments The post How do algae communicate? appeared first on Science Journal for Kids and Teens .",
+      "summary": "Did you know that cells communicate? Cells in your body communicate using neurotransmitters. These chemicals tell cells to complete an action. Or they prevent an action from occurring. Studies show that animal and plant cells use amino acids as chemical signals.",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
       "mode": "kids"
     },
     {
       "title": "What do chemical clues tell us about sharks and rays?",
-      "summary": "+ Audio version of article + Curated links to food web activities The post What do chemical clues tell us about sharks and rays? appeared first on Science Journal for Kids and Teens .",
+      "summary": "Can you guess the most important job animals have? It is eating! Every time an animal eats or is eaten, energy moves through the food web. Sri Lanka’s coastal waters are home to Bengal whiprays. Tiger sharks can be found in both coastal and open waters around the island.",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/what-do-chemical-clues-tell-us-about-sharks-and-rays/",
       "mode": "kids"
     },
     {
       "title": "Butterflies and moths can look very similar – why?",
-      "summary": "+ Audio version of article + Curated links to convergent evolution activities The post Butterflies and moths can look very similar – why? appeared first on Science Journal for Kids and Teens .",
+      "summary": "Have you ever noticed that some butterflies and moths look alike? These similarities can increase their chances of survival. Bright wing patterns can tell predators to stay away. We wanted to know the genes causing mimicry in certain butterfly and moth species. We had two hypotheses.",
       "sourceUrl": "https://www.sciencejournalforkids.org/articles/butterflies-and-moths-can-look-very-similar-why/",
       "mode": "kids"
     }
   ],
   "general": [
     {
-      "title": "Christmas Eve spacewalk disrupted by 'finicky' connector on International Space Station",
-      "summary": "Two astronauts floated outside for the urgent mission but could not disconnect one of four ammonia lines on the failing coolant pump.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6999rjzyrnlo?at_medium=RSS&at_campaign=rss",
+      "title": "US storms leave over 200,000 without power and travel disrupted on Christmas Day",
+      "summary": "About 239,000 customers have lost power, mainly on the East Coast, and hundreds of flights are cancelled.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/ck055pjm7gyno?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "Couple told to move caravan parked outside their flood-wrecked home",
-      "summary": "Mike Dowling and Lindsey Jenkins moved into the caravan after flooding caused by a quarry blast.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c64ggv8gkwxzo?at_medium=RSS&at_campaign=rss",
+      "title": "I'm spending Christmas Day on Christmas Island with 100 million crabs",
+      "summary": "A Scotland-based scientist is spending her Christmas Day working on Christmas Island to study the annual migration of red crabs.",
+      "sourceUrl": "https://www.bbc.co.uk/news/videos/cmrlln9283p4o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     },
     {
-      "title": "A stormy Christmas Eve and more travel disruption ahead for millions of Americans",
-      "summary": "The US North East and North West will wake up to heavy rain and flood warnings as hundreds more flights are delayed or cancelled.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/ckgjj77x61neo?at_medium=RSS&at_campaign=rss",
+      "title": "Christmas Eve storms bring flight chaos and flood warnings to US",
+      "summary": "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
       "mode": "general"
     }
   ],

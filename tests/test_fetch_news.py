@@ -37,6 +37,34 @@ class TestFetchNewsLessons(unittest.TestCase):
             finally:
                 fnl.fetch_url = orig_fetch
 
+    def _items(self, desc, content=""):
+        xml = (
+            '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item>'
+            f"<title>How do algae communicate?</title><link>https://a.b/c</link>"
+            f"<description><![CDATA[{desc}]]></description>"
+            f"<content:encoded><![CDATA[{content}]]></content:encoded></item></channel></rss>"
+        )
+        return fnl.parse_rss_items(xml, mode="kids")
+
+    FOOTER = '<p>The post <a href="x">How do algae communicate?</a> appeared first on <a href="y">Science Journal for Kids</a>.</p>'
+
+    def test_uses_abstract_when_summary_is_only_boilerplate(self):
+        got = self._items(
+            "<p>+ Audio version of article<br>+ Skill practice</p>" + self.FOOTER,
+            "<h2>Abstract</h2><p>Did you know that cells communicate?&nbsp;They do. A. B. C. D.</p>" + self.FOOTER,
+        )
+        self.assertEqual(got[0]["summary"], "Did you know that cells communicate? They do. A. B. C.")
+
+    def test_keeps_real_summary_and_drops_footer(self):
+        got = self._items("<p>Algae + light make food. The post office is near.</p>" + self.FOOTER)
+        self.assertEqual(got[0]["summary"], "Algae + light make food. The post office is near.")
+
+    def test_skips_item_without_readable_text(self):
+        self.assertEqual(self._items("+ Audio version of article " + self.FOOTER), [])
+
+    def test_safety_filter_also_checks_abstract(self):
+        self.assertEqual(self._items("+ Audio " + self.FOOTER, "Abstract The bomb was found."), [])
+
 
 if __name__ == "__main__":
     unittest.main()

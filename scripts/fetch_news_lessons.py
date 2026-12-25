@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import re
 import sys
@@ -94,7 +95,29 @@ def is_safe_for_kids(text: str) -> bool:
 
 
 def strip_html(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text or ""))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+CONTENT_TAG = "{http://purl.org/rss/1.0/modules/content/}encoded"
+
+
+def drop_boilerplate(text: str) -> str:
+    """사이트 꼬리말("The post ... appeared first on ...")과 "+ ..." 부가자료 목록을 뺀다."""
+    text = re.sub(r"\s*\bThe post\b(?:(?!\bThe post\b).)*?\bappeared first on\b.*$", "", text)
+    text = re.sub(r"^\+ .*$", "", text)  # 부가자료 목록만 있는 요약
+    return text.strip()
+
+
+def pick_summary(node: ET.Element) -> str:
+    """요약을 쓰되, 꼬리말을 빼고 남는 것이 없으면 본문의 Abstract 앞 5문장을 쓴다."""
+    summary = drop_boilerplate(strip_html(node.findtext("description") or ""))
+    if summary:
+        return summary
+    body = re.match(r"Abstract\s+(.+)", drop_boilerplate(strip_html(node.findtext(CONTENT_TAG) or "")))
+    if not body:
+        return ""
+    return " ".join(re.split(r"(?<=[.!?])\s+", body.group(1))[:5])
 
 
 def parse_rss_items(xml_text: str, mode: str = "general", limit: int = 3) -> list[dict]:
@@ -102,9 +125,9 @@ def parse_rss_items(xml_text: str, mode: str = "general", limit: int = 3) -> lis
     items: list[dict] = []
     for node in root.findall(".//item"):
         title = strip_html(node.findtext("title") or "")
-        desc = strip_html(node.findtext("description") or "")
+        desc = pick_summary(node)
         link = (node.findtext("link") or "").strip()
-        if not title:
+        if not title or not desc:  # 읽을 본문이 없는 기사는 싣지 않는다
             continue
         if mode == "kids" and not is_safe_for_kids(f"{title} {desc}"):
             continue
