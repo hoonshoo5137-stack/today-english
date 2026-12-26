@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import itertools
 import json
 import re
 import sys
@@ -21,14 +22,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-USER_AGENT = (
-    "Mozilla/5.0 (compatible; Google-Agent; "
-    "+https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
-)
+# 다른 회사 이름을 빌리지 않고 일반 피드 읽기 프로그램으로 밝힌다
+USER_AGENT = "Mozilla/5.0 (compatible; rss-reader/1.0)"
 
 FEEDS = {
     "kids": [
-        "https://www.dogonews.com/feed",
+        "https://newsforkids.net/feed/",
         "https://sciencejournalforkids.org/feed/",
     ],
     "general": [
@@ -106,6 +105,7 @@ CONTENT_TAG = "{http://purl.org/rss/1.0/modules/content/}encoded"
 def drop_boilerplate(text: str) -> str:
     """사이트 꼬리말("The post ... appeared first on ...")과 "+ ..." 부가자료 목록을 뺀다."""
     text = re.sub(r"\s*\bThe post\b(?:(?!\bThe post\b).)*?\bappeared first on\b.*$", "", text)
+    text = re.sub(r"(?<=[.!?…])\s*Source$", "", text)  # NewsForKids 원문 링크 글자
     text = re.sub(r"^\+ .*$", "", text)  # 부가자료 목록만 있는 요약
     return text.strip()
 
@@ -183,6 +183,12 @@ def add_translations(payload: dict, previous: dict) -> None:
                 item["ko"][sentence] = known[sentence]
 
 
+def mix(groups: list[list[dict]], limit: int = 3) -> list[dict]:
+    """사이트마다 한 편씩 번갈아 고른다. 한 곳이 비면 다른 곳이 채운다."""
+    rows = itertools.zip_longest(*groups)
+    return [item for row in rows for item in row if item][:limit]
+
+
 def is_demo_feed(payload: dict) -> bool:
     for mode in ("kids", "general"):
         for item in payload.get(mode) or []:
@@ -201,16 +207,19 @@ def build_daily_payload(demo: bool = False, previous_path: Path | None = None) -
         return result
 
     for mode, urls in FEEDS.items():
-        collected: list[dict] = []
+        groups: list[list[dict]] = []
         for url in urls:
             try:
                 xml_text = fetch_url(url)
-                collected.extend(parse_rss_items(xml_text, mode=mode, limit=3))
-                if len(collected) >= 3:
+                groups.append(parse_rss_items(xml_text, mode=mode, limit=3))
+                if mode == "general" and sum(map(len, groups)) >= 3:
                     break
             except Exception as exc:
                 print(f"[warn] failed to fetch {url}: {exc}", file=sys.stderr)
-        result[mode] = collected[:3]
+        if mode == "kids":
+            result[mode] = mix(groups)
+        else:
+            result[mode] = [item for group in groups for item in group][:3]
 
     if (not result["kids"] or not result["general"]) and previous_path and previous_path.exists():
         try:

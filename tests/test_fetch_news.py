@@ -59,6 +59,35 @@ class TestFetchNewsLessons(unittest.TestCase):
         got = self._items("<p>Algae + light make food. The post office is near.</p>" + self.FOOTER)
         self.assertEqual(got[0]["summary"], "Algae + light make food. The post office is near.")
 
+    def test_drops_source_link_word_only_at_end(self):
+        got = self._items('Today we look at animals. <p><a href="z">Source</a></p>')
+        self.assertEqual(got[0]["summary"], "Today we look at animals.")
+        got = self._items("The sun is an energy Source")
+        self.assertEqual(got[0]["summary"], "The sun is an energy Source")
+
+    def test_kids_mixes_sites_and_survives_one_failure(self):
+        def feed(name):
+            items = "".join(
+                f"<item><title>{name}{n}</title><description>Nice story {n}.</description></item>" for n in range(4)
+            )
+            return f"<rss><channel>{items}</channel></rss>"
+
+        orig, down = fnl.fetch_url, set()
+
+        def fake(url, timeout=12):
+            if any(d in url for d in down):
+                raise RuntimeError("404")
+            return feed("N" if "newsforkids" in url else "S" if "sciencejournal" in url else "B")
+
+        try:
+            fnl.fetch_url = fake
+            titles = lambda: [i["title"] for i in fnl.build_daily_payload()["kids"]]
+            self.assertEqual(titles(), ["N0", "S0", "N1"])
+            down.add("newsforkids")
+            self.assertEqual(titles(), ["S0", "S1", "S2"])
+        finally:
+            fnl.fetch_url = orig
+
     def test_skips_item_without_readable_text(self):
         self.assertEqual(self._items("+ Audio version of article " + self.FOOTER), [])
 
