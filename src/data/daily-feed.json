@@ -13,6 +13,19 @@
       }
     },
     {
+      "title": "How do algae communicate?",
+      "summary": "Did you know that cells communicate? Cells in your body communicate using neurotransmitters. These chemicals tell cells to complete an action. Or they prevent an action from occurring. Studies show that animal and plant cells use amino acids as chemical signals.",
+      "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
+      "mode": "kids",
+      "ko": {
+        "How do algae communicate?": "조류는 어떻게 의사소통을 할까요?",
+        "Did you know that cells communicate?": "세포가 서로 소통한다는 사실을 알고 계셨나요?",
+        "Cells in your body communicate using neurotransmitters.": "우리 몸의 세포는 신경전달물질을 사용하여 서로 소통합니다.",
+        "These chemicals tell cells to complete an action.": "이러한 화학 물질은 세포에 특정 작업을 완료하도록 지시합니다.",
+        "Or they prevent an action from occurring.": "또는 특정 행동이 발생하지 않도록 방지합니다."
+      }
+    },
+    {
       "title": "2026 Year in Review: Climate & Environment",
       "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the big stories related to climate and the environment.",
       "sourceUrl": "https://newsforkids.net/articles/2026/12/23/2026-year-in-review-climate-environment/",
@@ -21,17 +34,6 @@
         "2026 Year in Review: Climate & Environment": "2026년 연말 결산: 기후 및 환경",
         "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
         "Today we’re looking at some of the big stories related to climate and the environment.": "오늘은 기후와 환경과 관련된 주요 소식을 살펴보겠습니다."
-      }
-    },
-    {
-      "title": "2026 Year in Review: Look What They Built!",
-      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the incredible things that humans have been building and creating.",
-      "sourceUrl": "https://newsforkids.net/articles/2026/12/22/2026-year-in-review-look-what-they-built/",
-      "mode": "kids",
-      "ko": {
-        "2026 Year in Review: Look What They Built!": "2026년 결산: 그들이 이룬 성과를 확인해 보세요!",
-        "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
-        "Today we’re looking at some of the incredible things that humans have been building and creating.": "오늘은 인류가 만들어 온 놀라운 것들을 살펴보겠습니다."
       }
     }
   ],

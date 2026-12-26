@@ -23,7 +23,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # 다른 회사 이름을 빌리지 않고 일반 피드 읽기 프로그램으로 밝힌다
-USER_AGENT = "Mozilla/5.0 (compatible; rss-reader/1.0)"
+USER_AGENT = "rss-reader/1.0"
 
 FEEDS = {
     "kids": [
