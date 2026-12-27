@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "kids": [
     {
       "title": "2026 Year in Review: Amazing Animal Stories",
@@ -39,33 +39,33 @@
   ],
   "general": [
     {
-      "title": "US storm continues to disrupt holiday travel",
-      "summary": "The US northeast was hardest hit on Christmas, and flight delays and cancellations continue into Saturday morning.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/ck055pjm7gyno?at_medium=RSS&at_campaign=rss",
+      "title": "US northeast braces for another powerful winter storm",
+      "summary": "Major cities including New York, Philadelphia and Washington are under flood watches ahead of a powerful nor'easter forecast to sweep through the region.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c3x22jev7rpqo?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "US storm continues to disrupt holiday travel": "미국 폭풍우로 인해 연휴 여행 차질이 계속되고 있습니다.",
-        "The US northeast was hardest hit on Christmas, and flight delays and cancellations continue into Saturday morning.": "미국 북동부는 크리스마스에 가장 큰 피해를 입었으며, 항공편 지연 및 결항은 토요일 아침까지 계속되었습니다."
+        "US northeast braces for another powerful winter storm": "미국 북동부, 또 한 번의 강력한 겨울 폭풍에 대비",
+        "Major cities including New York, Philadelphia and Washington are under flood watches ahead of a powerful nor'easter forecast to sweep through the region.": "뉴욕, 필라델피아, 워싱턴 등 주요 도시들이 강력한 노스이스터(nor'easter) 폭풍이 이 지역을 강타할 것으로 예보됨에 따라 홍수 경보가 발령되었습니다."
       }
     },
     {
-      "title": "I'm spending Christmas Day on Christmas Island with 100 million crabs",
-      "summary": "A Scotland-based scientist is spending her Christmas Day working on Christmas Island to study the annual migration of red crabs.",
-      "sourceUrl": "https://www.bbc.co.uk/news/videos/cmrlln9283p4o?at_medium=RSS&at_campaign=rss",
+      "title": "El Niño-linked heatwave in Bolivia kills 13, president says",
+      "summary": "President Rodrigo Paz says he's \"deeply saddened\" by the deaths, as temperatures reached 40C.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/c3y0085rxvlko?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "I'm spending Christmas Day on Christmas Island with 100 million crabs": "저는 크리스마스 아일랜드에서 1억 마리의 게와 함께 크리스마스를 보내고 있습니다.",
-        "A Scotland-based scientist is spending her Christmas Day working on Christmas Island to study the annual migration of red crabs.": "스코틀랜드 출신의 한 과학자가 크리스마스 아일랜드에서 붉은게의 연례 이동을 연구하기 위해 크리스마스 당일을 보내고 있습니다."
+        "El Niño-linked heatwave in Bolivia kills 13, president says": "볼리비아 대통령, 엘니뇨와 연관된 폭염으로 13명 사망했다고 밝혀",
+        "President Rodrigo Paz says he's \"deeply saddened\" by the deaths, as temperatures reached 40C.": "로ドリ고 파스 대통령은 기온이 40℃에 달하면서 발생한 사망 사건에 대해 \"깊은 슬픔\"을 느낀다고 밝혔습니다."
       }
     },
     {
-      "title": "Christmas Eve storms bring flight chaos and flood warnings to US",
-      "summary": "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
+      "title": "Can putting away digital screens make for a happier life?",
+      "summary": "Many UK adults spend more than four hours online a day - should we do something else with that time?",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/cvlyjy0g99jxo?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "Christmas Eve storms bring flight chaos and flood warnings to US": "크리스마스 이브 폭풍으로 미국에 항공편 혼란과 홍수 경보 발생",
-        "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.": "여행 차질과 더불어 코네티컷주 일부 지역을 포함한 미국과 캐나다의 연안 지역에 홍수 경보가 발령되었습니다."
+        "Can putting away digital screens make for a happier life?": "디지털 기기를 멀리하면 더 행복한 삶을 살 수 있을까요?",
+        "Many UK adults spend more than four hours online a day - should we do something else with that time?": "영국의 성인들 중 많은 이들이 하루에 4시간 이상을 온라인에서 보냅니다. 그 시간을 다른 데에 써야 할까요?"
       }
     }
   ],
