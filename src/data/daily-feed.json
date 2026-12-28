@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "kids": [
     {
       "title": "2026 Year in Review: Amazing Animal Stories",
@@ -13,19 +13,6 @@
       }
     },
     {
-      "title": "How do algae communicate?",
-      "summary": "Did you know that cells communicate? Cells in your body communicate using neurotransmitters. These chemicals tell cells to complete an action. Or they prevent an action from occurring. Studies show that animal and plant cells use amino acids as chemical signals.",
-      "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
-      "mode": "kids",
-      "ko": {
-        "How do algae communicate?": "조류는 어떻게 의사소통을 할까요?",
-        "Did you know that cells communicate?": "세포가 서로 소통한다는 사실을 알고 계셨나요?",
-        "Cells in your body communicate using neurotransmitters.": "우리 몸의 세포는 신경전달물질을 사용하여 서로 소통합니다.",
-        "These chemicals tell cells to complete an action.": "이러한 화학 물질은 세포에 특정 작업을 완료하도록 지시합니다.",
-        "Or they prevent an action from occurring.": "또는 특정 행동이 발생하지 않도록 방지합니다."
-      }
-    },
-    {
       "title": "2026 Year in Review: Climate & Environment",
       "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the big stories related to climate and the environment.",
       "sourceUrl": "https://newsforkids.net/articles/2026/12/23/2026-year-in-review-climate-environment/",
@@ -35,9 +22,25 @@
         "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
         "Today we’re looking at some of the big stories related to climate and the environment.": "오늘은 기후와 환경과 관련된 주요 소식을 살펴보겠습니다."
       }
+    },
+    {
+      "title": "2026 Year in Review: Look What They Built!",
+      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the incredible things that humans have been building and creating.",
+      "sourceUrl": "https://newsforkids.net/articles/2026/12/22/2026-year-in-review-look-what-they-built/",
+      "mode": "kids",
+      "ko": {
+        "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다."
+      }
     }
   ],
   "general": [
+    {
+      "title": "'Fireball' meteor shower to end the year and start 2027",
+      "summary": "The Quadrantid meteor shower is active until 12 January 2027 with peak viewing expected between 3 and 4 January.",
+      "sourceUrl": "https://www.bbc.co.uk/weather/articles/cmewvj7g5k0xo?at_medium=RSS&at_campaign=rss",
+      "mode": "general",
+      "ko": {}
+    },
     {
       "title": "US northeast braces for another powerful winter storm",
       "summary": "Major cities including New York, Philadelphia and Washington are under flood watches ahead of a powerful nor'easter forecast to sweep through the region.",
@@ -56,16 +59,6 @@
       "ko": {
         "El Niño-linked heatwave in Bolivia kills 13, president says": "볼리비아 대통령, 엘니뇨와 연관된 폭염으로 13명 사망했다고 밝혀",
         "President Rodrigo Paz says he's \"deeply saddened\" by the deaths, as temperatures reached 40C.": "로ドリ고 파스 대통령은 기온이 40℃에 달하면서 발생한 사망 사건에 대해 \"깊은 슬픔\"을 느낀다고 밝혔습니다."
-      }
-    },
-    {
-      "title": "Can putting away digital screens make for a happier life?",
-      "summary": "Many UK adults spend more than four hours online a day - should we do something else with that time?",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/cvlyjy0g99jxo?at_medium=RSS&at_campaign=rss",
-      "mode": "general",
-      "ko": {
-        "Can putting away digital screens make for a happier life?": "디지털 기기를 멀리하면 더 행복한 삶을 살 수 있을까요?",
-        "Many UK adults spend more than four hours online a day - should we do something else with that time?": "영국의 성인들 중 많은 이들이 하루에 4시간 이상을 온라인에서 보냅니다. 그 시간을 다른 데에 써야 할까요?"
       }
     }
   ],
