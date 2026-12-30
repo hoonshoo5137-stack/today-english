@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "kids": [
     {
-      "title": "2026 Year in Review: Amazing Animal Stories",
-      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some amazing stories from the world of animals.",
-      "sourceUrl": "https://newsforkids.net/articles/2026/12/24/2026-year-in-review-amazing-animal-stories/",
+      "title": "2026 Year in Review: Space & Technology",
+      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the year’s big stories of space and technology.",
+      "sourceUrl": "https://newsforkids.net/articles/2026/12/29/2026-year-in-review-space-technology/",
       "mode": "kids",
       "ko": {
-        "2026 Year in Review: Amazing Animal Stories": "2026년 결산: 놀라운 동물 이야기",
+        "2026 Year in Review: Space & Technology": "2026년 연말 결산: 우주 및 기술",
         "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
-        "Today we’re looking at some amazing stories from the world of animals.": "오늘은 동물 세계에서 일어난 놀라운 이야기들을 살펴보겠습니다."
+        "Today we’re looking at some of the year’s big stories of space and technology.": "오늘은 올해의 주요 우주 및 기술 관련 소식을 살펴보겠습니다."
       }
     },
     {
@@ -26,46 +26,46 @@
       }
     },
     {
-      "title": "2026 Year in Review: Climate & Environment",
-      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the big stories related to climate and the environment.",
-      "sourceUrl": "https://newsforkids.net/articles/2026/12/23/2026-year-in-review-climate-environment/",
+      "title": "2026 Year in Review: Amazing Animal Stories",
+      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some amazing stories from the world of animals.",
+      "sourceUrl": "https://newsforkids.net/articles/2026/12/24/2026-year-in-review-amazing-animal-stories/",
       "mode": "kids",
       "ko": {
-        "2026 Year in Review: Climate & Environment": "2026년 연말 결산: 기후 및 환경",
+        "2026 Year in Review: Amazing Animal Stories": "2026년 결산: 놀라운 동물 이야기",
         "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
-        "Today we’re looking at some of the big stories related to climate and the environment.": "오늘은 기후와 환경과 관련된 주요 소식을 살펴보겠습니다."
+        "Today we’re looking at some amazing stories from the world of animals.": "오늘은 동물 세계에서 일어난 놀라운 이야기들을 살펴보겠습니다."
       }
     }
   ],
   "general": [
     {
-      "title": "Three dead after storms in US northeast as West Coast braces for more severe weather",
-      "summary": "After already being hit by severe storms last week, parts of the eastern US are struggling with power outages and flooded roads with the latest bad weather.",
+      "title": "Powerful storm pummels California, flooding streets and submerging vehicles",
+      "summary": "Forecasters warn that heavy rain, strong winds and mountain snow could continue into the new year, disrupting travel and celebrations.",
+      "sourceUrl": "https://www.bbc.co.uk/news/videos/c8wyy7er7zxdo?at_medium=RSS&at_campaign=rss",
+      "mode": "general",
+      "ko": {
+        "Powerful storm pummels California, flooding streets and submerging vehicles": "강력한 폭풍이 캘리포니아를 강타하며 거리 침수 및 차량 침수 발생",
+        "Forecasters warn that heavy rain, strong winds and mountain snow could continue into the new year, disrupting travel and celebrations.": "기상예보관들은 폭우, 강풍, 산악 지역의 폭설이 새해에도 계속되어 여행과 축제에 차질을 빚을 수 있다고 경고하고 있습니다."
+      }
+    },
+    {
+      "title": "California reels from another winter storm as New Year's parade faces uncertainty",
+      "summary": "Much of southern California is on flood watch as storms are expected to dump excessive rain and bring powerful winds.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo?at_medium=RSS&at_campaign=rss",
+      "mode": "general",
+      "ko": {
+        "California reels from another winter storm as New Year's parade faces uncertainty": "캘리포니아, 또 다른 겨울 폭풍으로 피해가 속출하는 가운데 새해 퍼레이드 개최 여부가 불확실해짐",
+        "Much of southern California is on flood watch as storms are expected to dump excessive rain and bring powerful winds.": "폭풍우로 인해 폭우가 쏟아지고 강풍이 불 것으로 예상됨에 따라 캘리포니아 남부 대부분의 지역이 홍수 경보를 발령했습니다."
+      }
+    },
+    {
+      "title": "Six dead during US East Coast storm as West Coast braces for own disruption",
+      "summary": "Parts of the eastern US have experienced power cuts, falling trees and road issues after a fresh round of severe weather.",
       "sourceUrl": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "Three dead after storms in US northeast as West Coast braces for more severe weather": "미국 북동부 폭풍으로 3명 사망, 서부 해안은 더 심한 악천후에 대비",
-        "After already being hit by severe storms last week, parts of the eastern US are struggling with power outages and flooded roads with the latest bad weather.": "지난주에 이미 심한 폭풍우를 겪은 미국 동부 일부 지역은 최근의 악천후로 인해 정전과 도로 침수가 발생하며 어려움을 겪고 있습니다."
-      }
-    },
-    {
-      "title": "Flooding and power outages as storms hit US coasts",
-      "summary": "Powerful storms pelt the US coasts, toppling trees and power lines, bringing torrential rain and disrupting travel.",
-      "sourceUrl": "https://www.bbc.co.uk/news/videos/c3kgg1ygyq09o?at_medium=RSS&at_campaign=rss",
-      "mode": "general",
-      "ko": {
-        "Flooding and power outages as storms hit US coasts": "폭풍이 미국 해안을 강타하면서 홍수와 정전 발생",
-        "Powerful storms pelt the US coasts, toppling trees and power lines, bringing torrential rain and disrupting travel.": "미국 해안 지역에 강력한 폭풍우가 몰아치면서 나무와 전신주가 쓰러지고 폭우가 쏟아지며 교통이 두절되었습니다."
-      }
-    },
-    {
-      "title": "Cushendun teenager joins project to save hometown coastline",
-      "summary": "Nineteen-year-old Xavier Logan says he worries about the change to the coast at Cushendun.",
-      "sourceUrl": "https://www.bbc.co.uk/news/videos/c6lyyl8rvnzgo?at_medium=RSS&at_campaign=rss",
-      "mode": "general",
-      "ko": {
-        "Cushendun teenager joins project to save hometown coastline": "커셴던(Cushendun)의 한 청소년이 고향 해안선을 보호하기 위한 프로젝트에 참여합니다.",
-        "Nineteen-year-old Xavier Logan says he worries about the change to the coast at Cushendun.": "19세의 자비에르 로건(Xavier Logan)은 쿠셴던(Cushendun) 해안의 변화가 걱정된다고 말합니다."
+        "Six dead during US East Coast storm as West Coast braces for own disruption": "미국 동부 해안 폭풍으로 6명 사망, 서부 해안도 피해 대비에 돌입",
+        "Parts of the eastern US have experienced power cuts, falling trees and road issues after a fresh round of severe weather.": "미국 동부 일부 지역에서 악천후가 다시 발생하면서 정전, 나무 쓰러짐, 도로 문제 등이 발생했습니다."
       }
     }
   ],
