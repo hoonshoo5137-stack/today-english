@@ -1,6 +1,17 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "kids": [
+    {
+      "title": "2026 Year in Review: Unusual News Stories",
+      "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the most unusual news stories from 2026.",
+      "sourceUrl": "https://newsforkids.net/articles/2026/12/30/2026-year-in-review-unusual-news-stories/",
+      "mode": "kids",
+      "ko": {
+        "2026 Year in Review: Unusual News Stories": "2026년 결산: 이례적인 뉴스",
+        "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
+        "Today we’re looking at some of the most unusual news stories from 2026.": "오늘은 2026년의 가장 이색적인 뉴스 몇 가지를 살펴보겠습니다."
+      }
+    },
     {
       "title": "2026 Year in Review: Space & Technology",
       "summary": "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year. Today we’re looking at some of the year’s big stories of space and technology.",
@@ -10,19 +21,6 @@
         "2026 Year in Review: Space & Technology": "2026년 연말 결산: 우주 및 기술",
         "To recap 2026, NewsForKids.net is taking a look back at some of the most interesting stories we’ve covered this year.": "2026년을 되돌아보며, NewsForKids.net은 올해 다뤘던 가장 흥미로운 이야기 몇 가지를 되짚어보고자 합니다.",
         "Today we’re looking at some of the year’s big stories of space and technology.": "오늘은 올해의 주요 우주 및 기술 관련 소식을 살펴보겠습니다."
-      }
-    },
-    {
-      "title": "How do algae communicate?",
-      "summary": "Did you know that cells communicate? Cells in your body communicate using neurotransmitters. These chemicals tell cells to complete an action. Or they prevent an action from occurring. Studies show that animal and plant cells use amino acids as chemical signals.",
-      "sourceUrl": "https://www.sciencejournalforkids.org/articles/how-do-algae-communicate/",
-      "mode": "kids",
-      "ko": {
-        "How do algae communicate?": "조류는 어떻게 의사소통을 할까요?",
-        "Did you know that cells communicate?": "세포가 서로 소통한다는 사실을 알고 계셨나요?",
-        "Cells in your body communicate using neurotransmitters.": "우리 몸의 세포는 신경전달물질을 사용하여 서로 소통합니다.",
-        "These chemicals tell cells to complete an action.": "이러한 화학 물질은 세포에 특정 행동을 완료하도록 지시합니다.",
-        "Or they prevent an action from occurring.": "또는 특정 행동이 발생하지 않도록 방지합니다."
       }
     },
     {
@@ -39,33 +37,33 @@
   ],
   "general": [
     {
-      "title": "Powerful storm pummels California, flooding streets and submerging vehicles",
-      "summary": "Forecasters warn that heavy rain, strong winds and mountain snow could continue into the new year, disrupting travel and celebrations.",
-      "sourceUrl": "https://www.bbc.co.uk/news/videos/c8wyy7er7zxdo?at_medium=RSS&at_campaign=rss",
+      "title": "Watch: Rose Parade volunteers react to historic postponement due to weather",
+      "summary": "Officials have postponed the Rose Parade, a nationally televised event in California watched by millions of Americans on New Year's Day, for the first time in its 137-year history.",
+      "sourceUrl": "https://www.bbc.co.uk/news/videos/cqj99eprpv42o?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "Powerful storm pummels California, flooding streets and submerging vehicles": "강력한 폭풍이 캘리포니아를 강타하며 거리 침수 및 차량 침수 발생",
-        "Forecasters warn that heavy rain, strong winds and mountain snow could continue into the new year, disrupting travel and celebrations.": "기상예보관들은 폭우, 강풍, 산악 지역의 폭설이 새해에도 계속되어 여행과 축제에 차질을 빚을 수 있다고 경고하고 있습니다."
+        "Watch: Rose Parade volunteers react to historic postponement due to weather": "동영상: 기상 악화로 인한 역사적인 연기에 대한 로즈 퍼레이드 자원봉사자들의 반응",
+        "Officials have postponed the Rose Parade, a nationally televised event in California watched by millions of Americans on New Year's Day, for the first time in its 137-year history.": "관계자들은 137년 역사상 처음으로 캘리포니아에서 열리는 전국 텔레비전 중계 행사로 수백만 명의 미국인들이 새해 첫날 시청하는 로즈 퍼레이드를 연기했습니다."
       }
     },
     {
-      "title": "California reels from another winter storm as New Year's parade faces uncertainty",
-      "summary": "Much of southern California is on flood watch as storms are expected to dump excessive rain and bring powerful winds.",
+      "title": "California's Rose Parade postponed for first time ever over relentless storm",
+      "summary": "More than 35,000 customers statewide were without electricity and dozens of flights were delayed Thursday morning.",
       "sourceUrl": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "California reels from another winter storm as New Year's parade faces uncertainty": "캘리포니아, 또 다른 겨울 폭풍으로 피해가 속출하는 가운데 새해 퍼레이드 개최 여부가 불확실해짐",
-        "Much of southern California is on flood watch as storms are expected to dump excessive rain and bring powerful winds.": "폭풍우로 인해 폭우가 쏟아지고 강풍이 불 것으로 예상됨에 따라 캘리포니아 남부 대부분의 지역이 홍수 경보를 발령했습니다."
+        "California's Rose Parade postponed for first time ever over relentless storm": "캘리포니아 로즈 퍼레이드, 사상 처음으로 거센 폭풍으로 인해 연기",
+        "More than 35,000 customers statewide were without electricity and dozens of flights were delayed Thursday morning.": "목요일 아침, 주 전역에서 35,000명 이상의 고객이 정전을 겪었고 수십 편의 항공편이 지연되었습니다."
       }
     },
     {
-      "title": "Six dead during US East Coast storm as West Coast braces for own disruption",
-      "summary": "Parts of the eastern US have experienced power cuts, falling trees and road issues after a fresh round of severe weather.",
-      "sourceUrl": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
+      "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
+      "summary": "Search and rescue operations are continuing after a massive avalanche struck a remote Kashmir valley.",
+      "sourceUrl": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o?at_medium=RSS&at_campaign=rss",
       "mode": "general",
       "ko": {
-        "Six dead during US East Coast storm as West Coast braces for own disruption": "미국 동부 해안 폭풍으로 6명 사망, 서부 해안도 피해 대비에 돌입",
-        "Parts of the eastern US have experienced power cuts, falling trees and road issues after a fresh round of severe weather.": "미국 동부 일부 지역에서 악천후가 다시 발생하면서 정전, 나무 쓰러짐, 도로 문제 등이 발생했습니다."
+        "At least 31 dead and dozens missing after avalanche buries Kashmir village": "눈사태로 카슈미르 마을 매몰, 최소 31명 사망 및 수십 명 실종",
+        "Search and rescue operations are continuing after a massive avalanche struck a remote Kashmir valley.": "먼 곳에 위치한 카슈미르 계곡에 대규모 눈사태가 발생한 후 수색 및 구조 작업이 계속되고 있습니다."
       }
     }
   ],
